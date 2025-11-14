@@ -197,3 +197,83 @@
   margin-bottom: 1rem;
 }
 
+@media (prefers-color-scheme: light) {
+  .theory-subtitle {
+    color: rgba(0, 0, 0, 0.7);
+  }
+
+  .theory-category {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+
+  .category-title {
+    color: rgba(0, 0, 0, 0.9);
+  }
+
+  .article-card {
+    background: rgba(0, 0, 0, 0.03);
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+
+  .article-card:hover {
+    background: rgba(0, 0, 0, 0.06);
+    border-color: rgba(100, 108, 255, 0.5);
+    box-shadow: 0 4px 12px rgba(100, 108, 255, 0.2);
+  }
+
+  .article-card-title {
+    color: rgba(0, 0, 0, 0.9);
+  }
+
+  .article-card-category {
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .back-link {
+    color: rgba(0, 0, 0, 0.8);
+    border-color: rgba(0, 0, 0, 0.2);
+  }
+
+  .back-link:hover {
+    background: rgba(0, 0, 0, 0.1);
+    border-color: rgba(0, 0, 0, 0.3);
+  }
+
+  .article-title {
+    color: rgba(0, 0, 0, 0.9);
+  }
+
+  .article-content {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.1);
+    color: rgba(0, 0, 0, 0.9);
+  }
+
+  .article-content h2 {
+    color: rgba(0, 0, 0, 0.9);
+    border-bottom-color: rgba(100, 108, 255, 0.3);
+  }
+
+  .article-content h3 {
+    color: rgba(0, 0, 0, 0.9);
+  }
+
+  .article-content p {
+    color: rgba(0, 0, 0, 0.85);
+  }
+
+  .article-content li {
+    color: rgba(0, 0, 0, 0.85);
+  }
+
+  .article-content strong {
+    color: rgba(0, 0, 0, 0.9);
+  }
+
+  .article-content code {
+    background: rgba(0, 0, 0, 0.1);
+    color: #646cff;
+  }
+}
+

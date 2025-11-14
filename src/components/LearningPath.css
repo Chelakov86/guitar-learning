@@ -324,9 +324,21 @@
 }
 
 @media (prefers-color-scheme: light) {
+  .learning-path-subtitle {
+    color: rgba(0, 0, 0, 0.7);
+  }
+
   .world-map-container {
     background: rgba(0, 0, 0, 0.02);
     border-color: rgba(0, 0, 0, 0.1);
+  }
+
+  .skill-node {
+    border-color: rgba(0, 0, 0, 0.2);
+  }
+
+  .skill-node-content {
+    color: rgba(0, 0, 0, 0.9);
   }
 
   .skill-detail-panel {
@@ -335,6 +347,10 @@
   }
 
   .skill-detail-title {
+    color: rgba(0, 0, 0, 0.9);
+  }
+
+  .status-badge {
     color: rgba(0, 0, 0, 0.9);
   }
 

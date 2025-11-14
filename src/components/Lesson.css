@@ -252,3 +252,79 @@
   font-size: 1.1rem;
 }
 
+@media (prefers-color-scheme: light) {
+  .back-button {
+    border-color: rgba(0, 0, 0, 0.2);
+    color: rgba(0, 0, 0, 0.8);
+  }
+
+  .back-button:hover {
+    background: rgba(0, 0, 0, 0.1);
+    border-color: rgba(0, 0, 0, 0.3);
+  }
+
+  .lesson-title {
+    color: rgba(0, 0, 0, 0.9);
+  }
+
+  .lesson-difficulty,
+  .lesson-duration {
+    color: rgba(0, 0, 0, 0.7);
+  }
+
+  .lesson-sections {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+
+  .sections-title {
+    color: rgba(0, 0, 0, 0.9);
+  }
+
+  .lesson-section {
+    background: rgba(0, 0, 0, 0.03);
+    border-color: rgba(0, 0, 0, 0.08);
+  }
+
+  .lesson-section:hover {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.15);
+  }
+
+  .section-title {
+    color: rgba(0, 0, 0, 0.9);
+  }
+
+  .section-duration {
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .section-info {
+    border-top-color: rgba(0, 0, 0, 0.1);
+  }
+
+  .backing-track-info {
+    color: rgba(0, 0, 0, 0.7);
+  }
+
+  .lesson-actions {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+
+  .completed-date {
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .button--secondary {
+    background: rgba(0, 0, 0, 0.1);
+    color: rgba(0, 0, 0, 0.9);
+    border-color: rgba(0, 0, 0, 0.2);
+  }
+
+  .button--secondary:hover {
+    background: rgba(0, 0, 0, 0.15);
+    border-color: rgba(0, 0, 0, 0.3);
+  }
+}
+

@@ -228,8 +228,16 @@
     border-color: rgba(0, 0, 0, 0.1);
   }
 
+  .dashboard-subtitle {
+    color: rgba(0, 0, 0, 0.7);
+  }
+
   .stat-value {
     color: #535bf2;
+  }
+
+  .stat-label {
+    color: rgba(0, 0, 0, 0.7);
   }
 
   .card-title {
@@ -239,6 +247,18 @@
   .card-description,
   .card-artist {
     color: rgba(0, 0, 0, 0.7);
+  }
+
+  .song-difficulty {
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .empty-state {
+    color: rgba(0, 0, 0, 0.5);
+  }
+
+  .nav-label {
+    color: rgba(0, 0, 0, 0.8);
   }
 
   .recommendation-card:hover {
