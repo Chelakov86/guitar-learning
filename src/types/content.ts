@@ -33,3 +33,26 @@ export interface Song {
   sections: SongSection[];
 }
 
+export interface LessonSection {
+  id: string;
+  title: string;
+  type: 'video' | 'exercise' | 'playalong';
+  estimatedMinutes: number;
+  backingTrackId?: string; // for playalong sections
+}
+
+export interface Lesson {
+  id: string;
+  title: string;
+  difficulty: 1 | 2 | 3 | 4 | 5;
+  skillTags: string[];
+  sections: LessonSection[];
+}
+
+export interface TheoryArticle {
+  id: string;
+  title: string;
+  category: 'chords' | 'rhythm' | 'scales' | 'theory_basics' | 'gear';
+  contentHtml: string; // HTML content string
+}
+

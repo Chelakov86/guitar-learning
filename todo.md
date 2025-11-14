@@ -322,54 +322,65 @@ Legend:
 
 ---
 
-## Phase 6 – Lessons & Theory Library (FR-4 & FR-9)
+## Phase 6 – Lessons & Theory Library (FR-4 & FR-9) ✅ COMPLETE
+
+**Status:** All Phase 6 tasks completed. Lesson pages and Theory Library are fully implemented with content types, service layer, static data, UI components, completion tracking (lessons only), and comprehensive tests.
 
 ### 6.1 Content Types
 
 - [x] Create `src/types/content.ts` (already exists with `SkillNode`, `Song`, `SongSection`).
-- [ ] Define `Lesson` and `LessonSection` in `content.ts`.
-- [ ] Define `TheoryArticle` in `content.ts`.
+- [x] Define `Lesson` and `LessonSection` in `content.ts`.
+- [x] Define `TheoryArticle` in `content.ts`.
 
 ### 6.2 ContentService
 
-- [ ] Create `src/services/contentService.ts`.
-- [ ] Implement:
-  - [ ] `getLesson(id)`.
-  - [ ] `getLessonsForSkill(skillId)`.
-  - [ ] `getTheoryArticles()`.
-  - [ ] `getTheoryArticle(id)`.
+- [x] Create `src/services/contentService.ts`.
+- [x] Implement:
+  - [x] `getLesson(id)`.
+  - [x] `getLessonsForSkill(skillId)`.
+  - [x] `getTheoryArticles()`.
+  - [x] `getTheoryArticle(id)`.
 
 ### 6.3 Static Content Data
 
-- [ ] Implement `src/data/lessons.ts` with example lessons.
-- [ ] Implement `src/data/theory.ts` with example articles.
+- [x] Implement `src/data/lessons.ts` with example lessons (9 lessons with sections).
+- [x] Implement `src/data/theory.ts` with example articles (9 articles across 5 categories).
 
 ### 6.4 LessonPage (FR-4)
 
-- [ ] Implement `LessonPage` at `/lessons/:lessonId`:
-  - [ ] Fetch lesson by id.
-  - [ ] Render title, difficulty, tags.
-  - [ ] Render sections in order.
-  - [ ] Add "Mark lesson as completed" button.
-  - [ ] Update `LessonProgress` and `ProgressState` on completion.
+- [x] Implement `LessonPage` at `/lessons/:lessonId`:
+  - [x] Fetch lesson by id.
+  - [x] Render title, difficulty, tags.
+  - [x] Render sections in order (video/exercise/playalong with icons).
+  - [x] Add "Mark lesson as completed" button.
+  - [x] Update `LessonProgress` and `ProgressState` on completion.
+  - [x] Show completion status with date.
+  - [x] Allow marking as incomplete.
+  - [x] Updates reflect on Dashboard stats and Learning Path.
 
 ### 6.5 Theory Library (FR-9)
 
-- [ ] Implement `TheoryLibraryPage` at `/theory`:
-  - [ ] List theory articles, filterable by category.
-- [ ] Implement `TheoryArticlePage` at `/theory/:articleId`:
-  - [ ] Render article content.
-  - [ ] Do **not** track completion/progress.
+- [x] Implement `TheoryLibraryPage` at `/theory`:
+  - [x] List theory articles, grouped by category (Chords, Scales, Rhythm, Theory Basics, Gear).
+  - [x] Show articles with title and category in card layout.
+- [x] Implement `TheoryArticlePage` at `/theory/:articleId`:
+  - [x] Render article content (HTML).
+  - [x] Do **not** track completion/progress (read-only).
+  - [x] Back navigation to theory library.
 
 ### 6.6 Tests
 
-- [ ] Unit tests for `ContentService` (lessons/theory).
-- [ ] LessonPage tests:
-  - [ ] Loads lesson by id.
-  - [ ] Mark complete updates ProgressState.
-- [ ] Theory tests:
-  - [ ] Articles list and open.
-  - [ ] No completion state is stored or displayed.
+- [x] Unit tests for `ContentService` (lessons/theory) - 14 tests.
+- [x] LessonPage tests - 12 tests:
+  - [x] Loads lesson by id.
+  - [x] Mark complete updates ProgressState.
+  - [x] Shows completion status.
+  - [x] Allows marking as incomplete.
+  - [x] Error handling for non-existent lessons.
+- [x] Theory tests - 13 tests (6 for list, 7 for article):
+  - [x] Articles list and open.
+  - [x] No completion state is stored or displayed.
+  - [x] Category grouping works correctly.
 
 ---
 
