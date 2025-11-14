@@ -20,12 +20,12 @@ export interface LessonProgress {
   lastPracticedAt: string | null;
 }
 
-export type SkillStatus = 'locked' | 'available' | 'mastered';
+export type SkillStatus = 'locked' | 'available' | 'in_progress' | 'mastered';
 
 export interface SkillProgress {
   skillId: string;
   status: SkillStatus;
-  masteryScore: number; // 0-100
+  stars: 0 | 1 | 2 | 3;
   lastUpdatedAt: string | null;
 }
 

@@ -103,7 +103,7 @@ describe('Dashboard', () => {
         'skill1': {
           skillId: 'skill1',
           status: 'mastered',
-          masteryScore: 100,
+          stars: 3,
           lastUpdatedAt: '2024-01-01T00:00:00Z',
         },
       },

@@ -68,9 +68,9 @@ export function getRecommendedSkills(
     const aProgress = progress.skills[a.id];
     const bProgress = progress.skills[b.id];
     
-    // Prioritize skills that haven't been started yet
-    const aNotStarted = !aProgress || aProgress.masteryScore === 0;
-    const bNotStarted = !bProgress || bProgress.masteryScore === 0;
+    // Prioritize skills that haven't been started yet (no progress or stars === 0)
+    const aNotStarted = !aProgress || aProgress.stars === 0;
+    const bNotStarted = !bProgress || bProgress.stars === 0;
     
     if (aNotStarted !== bNotStarted) {
       return aNotStarted ? -1 : 1;
@@ -141,6 +141,53 @@ export function getRecommendedSongs(
 
   // Return 3-6 songs
   return sorted.slice(0, 6).map(item => item.song);
+}
+
+/**
+ * Compute the status of a skill based on prerequisites and current progress
+ * - locked: if any prerequisites are not mastered
+ * - available: if all prerequisites are mastered but this skill is not mastered
+ * - mastered: if explicitly marked as mastered
+ * - in_progress: if skill has progress but is not mastered
+ */
+export function computeSkillStatus(
+  skill: SkillNode,
+  progress: ProgressState
+): 'locked' | 'available' | 'in_progress' | 'mastered' {
+  const skillProgress = progress.skills[skill.id];
+  
+  // If explicitly marked as mastered, return mastered
+  if (skillProgress?.status === 'mastered') {
+    return 'mastered';
+  }
+  
+  // Check prerequisites
+  if (skill.prerequisites.length > 0) {
+    const allPrerequisitesMet = skill.prerequisites.every(prereqId => {
+      const prereqProgress = progress.skills[prereqId];
+      return prereqProgress?.status === 'mastered';
+    });
+    
+    if (!allPrerequisitesMet) {
+      return 'locked';
+    }
+  }
+  
+  // All prerequisites met (or no prerequisites)
+  // If there's progress but not mastered, it's in_progress
+  if (skillProgress && skillProgress.status !== 'mastered') {
+    // If status is already in_progress, return it
+    if (skillProgress.status === 'in_progress') {
+      return 'in_progress';
+    }
+    // If there's any progress (stars > 0), it's in_progress
+    if (skillProgress.stars > 0) {
+      return 'in_progress';
+    }
+  }
+  
+  // All prerequisites met and no progress (or status is available), return available
+  return 'available';
 }
 
 /**

@@ -279,44 +279,46 @@ Legend:
 
 ---
 
-## Phase 5 – Learning Path (FR-3)
+## Phase 5 – Learning Path (FR-3) ✅ COMPLETE
+
+**Status:** All Phase 5 tasks completed. Learning Path is fully implemented with skill node visualization, status computation, detail panels, navigation to related lessons/songs, and comprehensive tests.
 
 ### 5.1 Skill Types & Data
 
-- [ ] Create or confirm `SkillNode` type in `content.ts`.
-- [ ] Implement `src/data/skills.ts` with a small graph:
-  - [ ] Several skills with prerequisites forming a path.
-  - [ ] `worldPosition` for each node.
-  - [ ] `relatedLessonId` and/or `relatedSongIds` filled where meaningful.
+- [x] Create or confirm `SkillNode` type in `content.ts`.
+- [x] Implement `src/data/skills.ts` with a small graph:
+  - [x] Several skills with prerequisites forming a path.
+  - [x] `worldPosition` for each node.
+  - [x] `relatedLessonId` and/or `relatedSongIds` filled where meaningful.
 
 ### 5.2 Skill Status Logic
 
-- [ ] Extend `SkillProgress` and `ProgressState` if needed.
-- [ ] In `progressService` implement `computeSkillStatus`:
-  - [ ] `locked` if any prerequisite not mastered.
-  - [ ] `available` if all prerequisites mastered and this skill not mastered.
-  - [ ] `mastered` if progress says mastered.
-  - [ ] `in_progress` else.
+- [x] Extend `SkillProgress` and `ProgressState` if needed.
+- [x] In `progressService` implement `computeSkillStatus`:
+  - [x] `locked` if any prerequisite not mastered.
+  - [x] `available` if all prerequisites mastered and this skill not mastered.
+  - [x] `mastered` if progress says mastered.
+  - [x] `in_progress` else.
 
 ### 5.3 LearningPathPage UI
 
-- [ ] Implement `LearningPathPage` at `/path`:
-  - [ ] Render `SkillNode`s in a scrollable container.
-  - [ ] Map `worldPosition` to layout positions.
-  - [ ] Visually differentiate status states (colors/icons).
-  - [ ] On click node:
-    - [ ] Show details panel (name, description, status).
-    - [ ] Buttons:
-      - [ ] "Open related lesson" if available.
-      - [ ] "Open related song" if available.
+- [x] Implement `LearningPathPage` at `/path`:
+  - [x] Render `SkillNode`s in a scrollable container.
+  - [x] Map `worldPosition` to layout positions.
+  - [x] Visually differentiate status states (colors/icons).
+  - [x] On click node:
+    - [x] Show details panel (name, description, status).
+    - [x] Buttons:
+      - [x] "Open related lesson" if available.
+      - [x] "Open related song" if available.
 
 ### 5.4 Tests
 
-- [ ] Unit tests for `computeSkillStatus` with various pre-conditions.
-- [ ] Component tests:
-  - [ ] Locked/available/mastered nodes render correctly.
-  - [ ] Changing a prerequisite to mastered changes dependent node status.
-  - [ ] Click node → details panel with correct actions.
+- [x] Unit tests for `computeSkillStatus` with various pre-conditions.
+- [x] Component tests:
+  - [x] Locked/available/mastered nodes render correctly.
+  - [x] Changing a prerequisite to mastered changes dependent node status.
+  - [x] Click node → details panel with correct actions.
 
 ---
 
@@ -324,9 +326,9 @@ Legend:
 
 ### 6.1 Content Types
 
-- [ ] Create `src/types/content.ts`.
-- [ ] Define `Lesson` and `LessonSection`.
-- [ ] Define `TheoryArticle`.
+- [x] Create `src/types/content.ts` (already exists with `SkillNode`, `Song`, `SongSection`).
+- [ ] Define `Lesson` and `LessonSection` in `content.ts`.
+- [ ] Define `TheoryArticle` in `content.ts`.
 
 ### 6.2 ContentService
 
@@ -375,8 +377,8 @@ Legend:
 
 ### 7.1 Song Types & Data
 
-- [ ] In `content.ts`, define `Song` and `SongSection` + `ChordChange`.
-- [ ] Implement sample songs in `src/data/songs.ts`.
+- [x] In `content.ts`, define `Song` and `SongSection` + `ChordChange` (already exists).
+- [x] Implement sample songs in `src/data/songs.ts` (already exists with 8 sample songs).
 
 ### 7.2 ContentService Extensions
 

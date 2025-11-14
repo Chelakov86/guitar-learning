@@ -8,6 +8,7 @@ import {
   getLastWeekPracticeMinutes,
   getRecommendedSkills,
   getRecommendedSongs,
+  computeSkillStatus,
 } from '../progressService';
 
 describe('progressService', () => {
@@ -63,7 +64,7 @@ describe('progressService', () => {
           'skill1': {
             skillId: 'skill1',
             status: 'available',
-            masteryScore: 50,
+            stars: 1,
             lastUpdatedAt: '2024-01-01T00:00:00Z',
           },
         },
@@ -80,19 +81,19 @@ describe('progressService', () => {
           'skill1': {
             skillId: 'skill1',
             status: 'mastered',
-            masteryScore: 100,
+            stars: 3,
             lastUpdatedAt: '2024-01-01T00:00:00Z',
           },
           'skill2': {
             skillId: 'skill2',
             status: 'available',
-            masteryScore: 50,
+            stars: 1,
             lastUpdatedAt: '2024-01-02T00:00:00Z',
           },
           'skill3': {
             skillId: 'skill3',
             status: 'mastered',
-            masteryScore: 100,
+            stars: 3,
             lastUpdatedAt: '2024-01-03T00:00:00Z',
           },
         },
@@ -257,7 +258,7 @@ describe('progressService', () => {
           'skill1': {
             skillId: 'skill1',
             status: 'mastered',
-            masteryScore: 100,
+            stars: 3,
             lastUpdatedAt: '2024-01-01T00:00:00Z',
           },
         },
@@ -292,7 +293,7 @@ describe('progressService', () => {
           'skill1': {
             skillId: 'skill1',
             status: 'mastered',
-            masteryScore: 100,
+            stars: 3,
             lastUpdatedAt: '2024-01-01T00:00:00Z',
           },
         },
@@ -436,7 +437,7 @@ describe('progressService', () => {
           'skill1': {
             skillId: 'skill1',
             status: 'mastered',
-            masteryScore: 100,
+            stars: 3,
             lastUpdatedAt: '2024-01-01T00:00:00Z',
           },
         },
@@ -451,6 +452,197 @@ describe('progressService', () => {
       if (recommended.length > 0) {
         expect(recommended[0].requiredSkills.length).toBeLessThanOrEqual(1);
       }
+    });
+  });
+
+  describe('computeSkillStatus', () => {
+    const mockSkill: SkillNode = {
+      id: 'test_skill',
+      name: 'Test Skill',
+      description: 'A test skill',
+      prerequisites: [],
+      contentType: 'lesson',
+      worldPosition: { x: 0, y: 0 },
+    };
+
+    it('returns locked when prerequisites are not mastered', () => {
+      const skill: SkillNode = {
+        ...mockSkill,
+        prerequisites: ['prereq1'],
+      };
+      const progress: ProgressState = {
+        lessons: {},
+        skills: {
+          prereq1: {
+            skillId: 'prereq1',
+            status: 'available',
+            stars: 0,
+            lastUpdatedAt: null,
+          },
+        },
+        songs: {},
+        practiceTime: { totalMinutes: 0, weekly: [] },
+      };
+
+      expect(computeSkillStatus(skill, progress)).toBe('locked');
+    });
+
+    it('returns available when all prerequisites are mastered and skill has no progress', () => {
+      const skill: SkillNode = {
+        ...mockSkill,
+        prerequisites: ['prereq1'],
+      };
+      const progress: ProgressState = {
+        lessons: {},
+        skills: {
+          prereq1: {
+            skillId: 'prereq1',
+            status: 'mastered',
+            stars: 3,
+            lastUpdatedAt: '2024-01-01T00:00:00Z',
+          },
+        },
+        songs: {},
+        practiceTime: { totalMinutes: 0, weekly: [] },
+      };
+
+      expect(computeSkillStatus(skill, progress)).toBe('available');
+    });
+
+    it('returns available when skill has no prerequisites and no progress', () => {
+      const progress: ProgressState = {
+        lessons: {},
+        skills: {},
+        songs: {},
+        practiceTime: { totalMinutes: 0, weekly: [] },
+      };
+
+      expect(computeSkillStatus(mockSkill, progress)).toBe('available');
+    });
+
+    it('returns mastered when skill is explicitly marked as mastered', () => {
+      const progress: ProgressState = {
+        lessons: {},
+        skills: {
+          test_skill: {
+            skillId: 'test_skill',
+            status: 'mastered',
+            stars: 3,
+            lastUpdatedAt: '2024-01-01T00:00:00Z',
+          },
+        },
+        songs: {},
+        practiceTime: { totalMinutes: 0, weekly: [] },
+      };
+
+      expect(computeSkillStatus(mockSkill, progress)).toBe('mastered');
+    });
+
+    it('returns in_progress when skill has stars > 0 but is not mastered', () => {
+      const progress: ProgressState = {
+        lessons: {},
+        skills: {
+          test_skill: {
+            skillId: 'test_skill',
+            status: 'in_progress',
+            stars: 2,
+            lastUpdatedAt: '2024-01-01T00:00:00Z',
+          },
+        },
+        songs: {},
+        practiceTime: { totalMinutes: 0, weekly: [] },
+      };
+
+      expect(computeSkillStatus(mockSkill, progress)).toBe('in_progress');
+    });
+
+    it('returns in_progress when skill has stars > 0 even if status is available', () => {
+      const progress: ProgressState = {
+        lessons: {},
+        skills: {
+          test_skill: {
+            skillId: 'test_skill',
+            status: 'available',
+            stars: 1,
+            lastUpdatedAt: '2024-01-01T00:00:00Z',
+          },
+        },
+        songs: {},
+        practiceTime: { totalMinutes: 0, weekly: [] },
+      };
+
+      expect(computeSkillStatus(mockSkill, progress)).toBe('in_progress');
+    });
+
+    it('returns available when prerequisites are met but skill has no progress', () => {
+      const skill: SkillNode = {
+        ...mockSkill,
+        prerequisites: ['prereq1', 'prereq2'],
+      };
+      const progress: ProgressState = {
+        lessons: {},
+        skills: {
+          prereq1: {
+            skillId: 'prereq1',
+            status: 'mastered',
+            stars: 3,
+            lastUpdatedAt: '2024-01-01T00:00:00Z',
+          },
+          prereq2: {
+            skillId: 'prereq2',
+            status: 'mastered',
+            stars: 3,
+            lastUpdatedAt: '2024-01-01T00:00:00Z',
+          },
+        },
+        songs: {},
+        practiceTime: { totalMinutes: 0, weekly: [] },
+      };
+
+      expect(computeSkillStatus(skill, progress)).toBe('available');
+    });
+
+    it('returns locked when at least one prerequisite is not mastered', () => {
+      const skill: SkillNode = {
+        ...mockSkill,
+        prerequisites: ['prereq1', 'prereq2'],
+      };
+      const progress: ProgressState = {
+        lessons: {},
+        skills: {
+          prereq1: {
+            skillId: 'prereq1',
+            status: 'mastered',
+            stars: 3,
+            lastUpdatedAt: '2024-01-01T00:00:00Z',
+          },
+          prereq2: {
+            skillId: 'prereq2',
+            status: 'available',
+            stars: 0,
+            lastUpdatedAt: null,
+          },
+        },
+        songs: {},
+        practiceTime: { totalMinutes: 0, weekly: [] },
+      };
+
+      expect(computeSkillStatus(skill, progress)).toBe('locked');
+    });
+
+    it('returns locked when prerequisite does not exist in progress', () => {
+      const skill: SkillNode = {
+        ...mockSkill,
+        prerequisites: ['prereq1'],
+      };
+      const progress: ProgressState = {
+        lessons: {},
+        skills: {},
+        songs: {},
+        practiceTime: { totalMinutes: 0, weekly: [] },
+      };
+
+      expect(computeSkillStatus(skill, progress)).toBe('locked');
     });
   });
 });
