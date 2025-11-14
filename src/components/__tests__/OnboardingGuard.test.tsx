@@ -40,7 +40,7 @@ describe('OnboardingGuard', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText('Onboarding Placeholder')).toBeInTheDocument();
+    expect(screen.getByText('Welcome to Guitar Learning!')).toBeInTheDocument();
   });
 
   it('redirects to /onboarding when userProfile is null and navigating to /', async () => {
@@ -63,7 +63,7 @@ describe('OnboardingGuard', () => {
     // Should redirect to onboarding, so Dashboard should not be visible
     await waitFor(() => {
       expect(screen.queryByText('Dashboard Placeholder')).not.toBeInTheDocument();
-      expect(screen.getByText('Onboarding Placeholder')).toBeInTheDocument();
+      expect(screen.getByText('Welcome to Guitar Learning!')).toBeInTheDocument();
     });
   });
 
@@ -119,7 +119,7 @@ describe('OnboardingGuard', () => {
       // Should redirect to onboarding, so protected content should not be visible
       await waitFor(() => {
         expect(screen.queryByText('Protected Content')).not.toBeInTheDocument();
-        expect(screen.getByText('Onboarding Placeholder')).toBeInTheDocument();
+        expect(screen.getByText('Welcome to Guitar Learning!')).toBeInTheDocument();
       });
       unmount();
     }

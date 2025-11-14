@@ -171,46 +171,51 @@ Legend:
 
 ---
 
-## Phase 3 – Onboarding (FR-1)
+## Phase 3 – Onboarding (FR-1) ✅ COMPLETE
+
+**Status:** All Phase 3 tasks completed. Onboarding flow is fully implemented with separated instrument and genre sections, form validation, persistence, and comprehensive tests.
 
 ### 3.1 Onboarding Types & State
 
-- [ ] Confirm `UserProfile` shape matches requirements.
-- [ ] (Optional) Create `OnboardingFormState` for internal form handling.
+- [x] Confirm `UserProfile` shape matches requirements.
+- [x] (Optional) Create `OnboardingFormState` for internal form handling.
 
 ### 3.2 Onboarding UI
 
-- [ ] Implement `OnboardingPage` at `/onboarding`.
-- [ ] Inputs:
-  - [ ] Name (text input).
-  - [ ] Experience level (3 options).
-  - [ ] Goals (multi-select: checkboxes, chips, or similar).
-- [ ] Buttons:
-  - [ ] "Continue" or "Finish".
-  - [ ] Disabled until name + experience selected.
+- [x] Implement `OnboardingPage` at `/onboarding`.
+- [x] Inputs:
+  - [x] Name (text input).
+  - [x] Experience level (3 options: Absolute Beginner, Beginner, Intermediate).
+  - [x] Goals (multi-select: checkboxes, separated into two sections):
+    - [x] Instrument selection (Acoustic, Electric, Classical Guitar).
+    - [x] Genre/style selection (Rock, Metal, Blues, Pop, Jazz, Country, Fingerstyle, Songwriting, Improvisation).
+- [x] Buttons:
+  - [x] "Finish" button.
+  - [x] Disabled until name + experience selected.
 
 ### 3.3 Onboarding Logic
 
-- [ ] On valid submit:
-  - [ ] Create `UserProfile` with:
-    - [ ] generated `id`
-    - [ ] `createdAt` timestamp
-  - [ ] Create default `ProgressState` (empty maps, zero practice).
-  - [ ] Create default `SettingsState` (right-handed, click, volume 1, etc.).
-  - [ ] Set `appState.userProfile`, `appState.progress`, `appState.settings`.
-  - [ ] Navigate to `/` (Dashboard).
+- [x] On valid submit:
+  - [x] Create `UserProfile` with:
+    - [x] generated `id` (timestamp-based unique ID).
+    - [x] `createdAt` timestamp (ISO string).
+  - [x] Create default `ProgressState` (empty maps, zero practice).
+  - [x] Create default `SettingsState` (right-handed, click sound, volume 0.8, tempo increment 1).
+  - [x] Set `appState.userProfile`, `appState.progress`, `appState.settings`.
+  - [x] Navigate to `/` (Dashboard).
 
 ### 3.4 Persistence & Guard
 
-- [ ] Ensure reload after onboarding keeps profile.
-- [ ] Ensure user is not redirected back to `/onboarding` once profile exists (unless reset).
+- [x] Ensure reload after onboarding keeps profile (handled by AppContext persistence).
+- [x] Ensure user is not redirected back to `/onboarding` once profile exists (OnboardingGuard handles this).
 
 ### 3.5 Tests
 
-- [ ] Form validation test (button disabled when fields missing).
-- [ ] On submit, profile saved in context.
-- [ ] Redirect to `/` after onboarding.
-- [ ] Reload with profile present → `/` does NOT redirect to `/onboarding`.
+- [x] Form validation test (button disabled when fields missing).
+- [x] On submit, profile saved in context.
+- [x] Redirect to `/` after onboarding.
+- [x] Reload with profile present → `/` does NOT redirect to `/onboarding`.
+- [x] Additional tests: multi-goal selection, empty ProgressState initialization, default SettingsState verification.
 
 ---
 
