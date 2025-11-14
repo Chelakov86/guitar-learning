@@ -219,51 +219,53 @@ Legend:
 
 ---
 
-## Phase 4 – Dashboard (FR-2)
+## Phase 4 – Dashboard (FR-2) ✅ COMPLETE
+
+**Status:** All Phase 4 tasks completed. Dashboard is fully implemented with progress statistics, recommended skills/songs, quick navigation, and comprehensive tests.
 
 ### 4.1 Data/Service Layer
 
-- [ ] Create `src/services/progressService.ts`.
-- [ ] Implement stats helpers:
-  - [ ] `getLessonCount(progress)`.
-  - [ ] `getMasteredSkillCount(progress)`.
-  - [ ] `getMasteredSongCount(progress)`.
-  - [ ] `getLastWeekPracticeMinutes(progress)`.
-- [ ] Implement recommendation helpers:
-  - [ ] `getRecommendedSkills(progress, allSkills)`.
-  - [ ] `getRecommendedSongs(progress, allSongs)`.
+- [x] Create `src/services/progressService.ts`.
+- [x] Implement stats helpers:
+  - [x] `getLessonCount(progress)`.
+  - [x] `getMasteredSkillCount(progress)`.
+  - [x] `getMasteredSongCount(progress)`.
+  - [x] `getLastWeekPracticeMinutes(progress)`.
+- [x] Implement recommendation helpers:
+  - [x] `getRecommendedSkills(progress, allSkills)`.
+  - [x] `getRecommendedSongs(progress, allSongs)`.
 
 ### 4.2 Temporary Data
 
-- [ ] Create `src/data/skills.ts` with sample `SkillNode[]`.
-- [ ] Create `src/data/songs.ts` with sample `Song[]` (or reuse later file).
+- [x] Create `src/data/skills.ts` with sample `SkillNode[]`.
+- [x] Create `src/data/songs.ts` with sample `Song[]` (or reuse later file).
 
 ### 4.3 Dashboard UI
 
-- [ ] Implement `DashboardPage` at `/`:
-  - [ ] Show stats:
-    - [ ] Lessons completed.
-    - [ ] Skills mastered.
-    - [ ] Songs mastered.
-    - [ ] Weekly practice time.
-  - [ ] Show **Recommended Skills** row:
-    - [ ] 3–6 cards for suggested skills.
-  - [ ] Show **Recommended Songs** row:
-    - [ ] 3–6 cards for suggested songs.
-  - [ ] Quick nav buttons:
-    - [ ] Learning Path.
-    - [ ] Song Library.
-    - [ ] Theory Library.
-    - [ ] Tuner.
-    - [ ] Metronome.
+- [x] Implement `DashboardPage` at `/`:
+  - [x] Show stats:
+    - [x] Lessons completed.
+    - [x] Skills mastered.
+    - [x] Songs mastered.
+    - [x] Weekly practice time.
+  - [x] Show **Recommended Skills** row:
+    - [x] 3–6 cards for suggested skills.
+  - [x] Show **Recommended Songs** row:
+    - [x] 3–6 cards for suggested songs.
+  - [x] Quick nav buttons:
+    - [x] Learning Path.
+    - [x] Song Library.
+    - [x] Theory Library.
+    - [x] Tuner.
+    - [x] Metronome.
 
 ### 4.4 Tests
 
-- [ ] Unit tests for `progressService` functions.
-- [ ] Dashboard component tests:
-  - [ ] Renders all four stats correctly.
-  - [ ] Both recommended rows appear.
-  - [ ] Quick nav buttons navigate to correct routes.
+- [x] Unit tests for `progressService` functions.
+- [x] Dashboard component tests:
+  - [x] Renders all four stats correctly.
+  - [x] Both recommended rows appear.
+  - [x] Quick nav buttons navigate to correct routes.
 
 ---
 

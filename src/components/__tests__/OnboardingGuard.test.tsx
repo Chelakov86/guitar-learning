@@ -62,7 +62,7 @@ describe('OnboardingGuard', () => {
 
     // Should redirect to onboarding, so Dashboard should not be visible
     await waitFor(() => {
-      expect(screen.queryByText('Dashboard Placeholder')).not.toBeInTheDocument();
+      expect(screen.queryByText(/Welcome back/i)).not.toBeInTheDocument();
       expect(screen.getByText('Welcome to Guitar Learning!')).toBeInTheDocument();
     });
   });
@@ -93,7 +93,8 @@ describe('OnboardingGuard', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText('Dashboard Placeholder')).toBeInTheDocument();
+    // Dashboard should render with welcome message
+    expect(screen.getByText(/Welcome back/i)).toBeInTheDocument();
   });
 
   it('redirects to /onboarding when userProfile is null and navigating to protected routes', async () => {
