@@ -173,7 +173,7 @@ Legend:
 
 ## Phase 3 – Onboarding (FR-1) ✅ COMPLETE
 
-**Status:** All Phase 3 tasks completed. Onboarding flow is fully implemented with separated instrument and genre sections, form validation, persistence, and comprehensive tests.
+**Status:** All Phase 3 tasks completed. Onboarding flow is fully implemented with separated instrument and genre sections, mandatory validation (name, experience level, at least one instrument, and at least one genre required), persistence, and comprehensive tests.
 
 ### 3.1 Onboarding Types & State
 
@@ -187,14 +187,19 @@ Legend:
   - [x] Name (text input).
   - [x] Experience level (3 options: Absolute Beginner, Beginner, Intermediate).
   - [x] Goals (multi-select: checkboxes, separated into two sections):
-    - [x] Instrument selection (Acoustic, Electric, Classical Guitar).
-    - [x] Genre/style selection (Rock, Metal, Blues, Pop, Jazz, Country, Fingerstyle, Songwriting, Improvisation).
+    - [x] Instrument selection (Acoustic, Electric, Classical Guitar) - **Required (at least one)**.
+    - [x] Genre/style selection (Rock, Metal, Blues, Pop, Jazz, Country, Fingerstyle, Songwriting, Improvisation) - **Required (at least one)**.
 - [x] Buttons:
   - [x] "Finish" button.
-  - [x] Disabled until name + experience selected.
+  - [x] Disabled until name + experience + at least one instrument + at least one genre selected.
 
 ### 3.3 Onboarding Logic
 
+- [x] Form validation:
+  - [x] Name must not be empty.
+  - [x] Experience level must be selected.
+  - [x] At least one instrument must be selected.
+  - [x] At least one genre must be selected.
 - [x] On valid submit:
   - [x] Create `UserProfile` with:
     - [x] generated `id` (timestamp-based unique ID).
@@ -211,7 +216,12 @@ Legend:
 
 ### 3.5 Tests
 
-- [x] Form validation test (button disabled when fields missing).
+- [x] Form validation tests:
+  - [x] Button disabled when name is empty.
+  - [x] Button disabled when experience level is not selected.
+  - [x] Button disabled when no instrument is selected.
+  - [x] Button disabled when no genre is selected.
+  - [x] Button enabled when all required fields (name, experience, instrument, genre) are provided.
 - [x] On submit, profile saved in context.
 - [x] Redirect to `/` after onboarding.
 - [x] Reload with profile present → `/` does NOT redirect to `/onboarding`.

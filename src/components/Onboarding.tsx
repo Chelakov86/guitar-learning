@@ -62,8 +62,23 @@ export default function Onboarding() {
     });
   };
 
+  const hasInstrumentSelected = () => {
+    const instrumentIds = INSTRUMENT_OPTIONS.map(opt => opt.id);
+    return formState.goals.some(goalId => instrumentIds.includes(goalId));
+  };
+
+  const hasGenreSelected = () => {
+    const genreIds = GENRE_OPTIONS.map(opt => opt.id);
+    return formState.goals.some(goalId => genreIds.includes(goalId));
+  };
+
   const isFormValid = () => {
-    return formState.name.trim().length > 0 && formState.experienceLevel !== '';
+    return (
+      formState.name.trim().length > 0 &&
+      formState.experienceLevel !== '' &&
+      hasInstrumentSelected() &&
+      hasGenreSelected()
+    );
   };
 
   const handleFinish = () => {
@@ -195,7 +210,7 @@ export default function Onboarding() {
               fontSize: '1.1rem',
             }}
           >
-            What type of guitar do you play? (Select all that apply)
+            What type of guitar do you play? * (Select all that apply)
           </label>
           <div
             style={{
@@ -243,7 +258,7 @@ export default function Onboarding() {
               fontSize: '1.1rem',
             }}
           >
-            What genres or styles interest you? (Select all that apply)
+            What genres or styles interest you? * (Select all that apply)
           </label>
           <div
             style={{

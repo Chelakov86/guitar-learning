@@ -78,7 +78,7 @@ describe('Onboarding', () => {
     expect(finishButton).toBeDisabled();
   });
 
-  it('enables Finish button when name and experience level are provided', async () => {
+  it('enables Finish button when name, experience level, instrument, and genre are provided', async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={['/onboarding']}>
@@ -99,8 +99,72 @@ describe('Onboarding', () => {
     if (!beginnerRadio) throw new Error('Beginner radio not found');
     await user.click(beginnerRadio);
 
+    // Select an instrument
+    const acousticCheckbox = screen.getByRole('checkbox', { name: /Acoustic Guitar/i });
+    await user.click(acousticCheckbox);
+
+    // Select a genre
+    const rockCheckbox = screen.getByRole('checkbox', { name: /Rock/i });
+    await user.click(rockCheckbox);
+
     const finishButton = screen.getByRole('button', { name: /Finish/i });
     expect(finishButton).not.toBeDisabled();
+  });
+
+  it('disables Finish button when no instrument is selected', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/onboarding']}>
+        <AppProvider>
+          <Routes>
+            <Route path="/onboarding" element={<Onboarding />} />
+          </Routes>
+        </AppProvider>
+      </MemoryRouter>
+    );
+
+    const nameInput = screen.getByLabelText(/What's your name/i);
+    await user.type(nameInput, 'Test User');
+
+    const allRadios = screen.getAllByRole('radio');
+    const beginnerRadio = allRadios.find((radio) => (radio as HTMLInputElement).value === 'beginner');
+    if (!beginnerRadio) throw new Error('Beginner radio not found');
+    await user.click(beginnerRadio);
+
+    // Select a genre but no instrument
+    const rockCheckbox = screen.getByRole('checkbox', { name: /Rock/i });
+    await user.click(rockCheckbox);
+
+    const finishButton = screen.getByRole('button', { name: /Finish/i });
+    expect(finishButton).toBeDisabled();
+  });
+
+  it('disables Finish button when no genre is selected', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/onboarding']}>
+        <AppProvider>
+          <Routes>
+            <Route path="/onboarding" element={<Onboarding />} />
+          </Routes>
+        </AppProvider>
+      </MemoryRouter>
+    );
+
+    const nameInput = screen.getByLabelText(/What's your name/i);
+    await user.type(nameInput, 'Test User');
+
+    const allRadios = screen.getAllByRole('radio');
+    const beginnerRadio = allRadios.find((radio) => (radio as HTMLInputElement).value === 'beginner');
+    if (!beginnerRadio) throw new Error('Beginner radio not found');
+    await user.click(beginnerRadio);
+
+    // Select an instrument but no genre
+    const acousticCheckbox = screen.getByRole('checkbox', { name: /Acoustic Guitar/i });
+    await user.click(acousticCheckbox);
+
+    const finishButton = screen.getByRole('button', { name: /Finish/i });
+    expect(finishButton).toBeDisabled();
   });
 
   it('allows selecting multiple goals', async () => {
@@ -154,6 +218,11 @@ describe('Onboarding', () => {
     if (!beginnerRadio) throw new Error('Beginner radio not found');
     await user.click(beginnerRadio);
 
+    // Select an instrument
+    const acousticCheckbox = screen.getByRole('checkbox', { name: /Acoustic Guitar/i });
+    await user.click(acousticCheckbox);
+
+    // Select a genre
     const rockCheckbox = screen.getByRole('checkbox', { name: /Rock/i });
     await user.click(rockCheckbox);
 
@@ -197,6 +266,14 @@ describe('Onboarding', () => {
 
     const absoluteBeginnerRadio = screen.getByRole('radio', { name: /Absolute Beginner/i });
     await user.click(absoluteBeginnerRadio);
+
+    // Select an instrument
+    const acousticCheckbox = screen.getByRole('checkbox', { name: /Acoustic Guitar/i });
+    await user.click(acousticCheckbox);
+
+    // Select a genre
+    const rockCheckbox = screen.getByRole('checkbox', { name: /Rock/i });
+    await user.click(rockCheckbox);
 
     // Submit the form
     const finishButton = screen.getByRole('button', { name: /Finish/i });
