@@ -108,58 +108,66 @@ Legend:
 
 ---
 
-## Phase 2 – App Shell, Routing, AppContext & Reset
+## Phase 2 – App Shell, Routing, AppContext & Reset ✅ COMPLETE
+
+**Status:** All Phase 2 tasks completed. App shell with routing, context management, onboarding guard, and reset mechanism are fully implemented and tested.
 
 ### 2.1 AppContext
 
-- [ ] Create `src/context/AppContext.tsx`.
-- [ ] Define `AppContext` with value:
-  - [ ] `appState: AppState`
-  - [ ] `setAppState: React.Dispatch<React.SetStateAction<AppState>>`
-  - [ ] `hardReset: () => void`
-- [ ] Implement `AppProvider`:
-  - [ ] Load initial state with `loadAppState()`.
-  - [ ] Use `useState` for `appState`.
-  - [ ] `useEffect` to call `saveAppState` when `appState` changes.
-  - [ ] Implement `hardReset()`:
-    - [ ] call `clearAppState()`
-    - [ ] reset local state to `getDefaultAppState()`.
-- [ ] Implement `useAppContext()` hook that throws if context is undefined.
+- [x] Create `src/context/AppContext.tsx`.
+- [x] Define `AppContext` with value:
+  - [x] `appState: AppState`
+  - [x] `setAppState: React.Dispatch<React.SetStateAction<AppState>>`
+  - [x] `resetAppState: () => void` (bonus: resets state without clearing localStorage)
+  - [x] `hardReset: () => void`
+- [x] Implement `AppProvider`:
+  - [x] Load initial state with `loadAppState()`.
+  - [x] Use `useState` for `appState`.
+  - [x] `useEffect` to call `saveAppState` when `appState` changes.
+  - [x] Implement `hardReset()`:
+    - [x] call `clearAppState()`
+    - [x] reset local state to `createInitialAppState()`.
+- [x] Implement `useAppContext()` hook that throws if context is undefined.
 
 ### 2.2 Routing
 
-- [ ] Install `react-router-dom` if not already installed.
-- [ ] Update `src/main.tsx` / `src/App.tsx`:
-  - [ ] Wrap root in `<BrowserRouter>`.
-  - [ ] Wrap in `<AppProvider>`.
-- [ ] Define routes:
-  - [ ] `/onboarding` → `OnboardingPage` placeholder.
-  - [ ] `/` → `DashboardPage` placeholder.
-  - [ ] `/path` → `LearningPathPage` placeholder.
-  - [ ] `/lessons/:lessonId` → `LessonPage` placeholder.
-  - [ ] `/songs` → `SongLibraryPage` placeholder.
-  - [ ] `/songs/:songId` → `SongLessonPage` placeholder.
-  - [ ] `/theory` → `TheoryLibraryPage` placeholder.
-  - [ ] `/theory/:articleId` → `TheoryArticlePage` placeholder.
-  - [ ] `/tuner` → `TunerPage` placeholder.
-  - [ ] `/metronome` → `MetronomePage` placeholder.
-  - [ ] `/settings` → `SettingsPage` placeholder.
+- [x] Install `react-router-dom` if not already installed.
+- [x] Update `src/App.tsx`:
+  - [x] Wrap root in `<BrowserRouter>`.
+  - [x] Wrap in `<AppProvider>`.
+- [x] Define routes:
+  - [x] `/onboarding` → `Onboarding` placeholder component.
+  - [x] `/` → `Dashboard` placeholder component.
+  - [x] `/path` → `LearningPath` placeholder component.
+  - [x] `/lessons/:lessonId` → `Lesson` placeholder component.
+  - [x] `/songs` → `Songs` placeholder component.
+  - [x] `/songs/:songId` → `Song` placeholder component.
+  - [x] `/theory` → `Theory` placeholder component.
+  - [x] `/theory/:articleId` → `TheoryArticle` placeholder component.
+  - [x] `/tuner` → `Tuner` placeholder component.
+  - [x] `/metronome` → `Metronome` placeholder component.
+  - [x] `/settings` → `Settings` placeholder component.
 
 ### 2.3 Onboarding Guard
 
-- [ ] Implement a route guard / wrapper:
-  - [ ] If `userProfile === null`, redirect all main routes to `/onboarding`.
-  - [ ] Allow `/onboarding` even if profile is null.
-- [ ] Ensure after onboarding (later), `/` shows Dashboard instead.
+- [x] Implement a route guard / wrapper (`OnboardingGuard` component):
+  - [x] If `userProfile === null`, redirect all main routes to `/onboarding`.
+  - [x] Allow `/onboarding` even if profile is null.
+- [x] Ensure after onboarding (later), `/` shows Dashboard instead.
 
 ### 2.4 Tests
 
-- [ ] Test AppProvider:
-  - [ ] Uses `loadAppState()` on mount.
-  - [ ] `hardReset()` calls `clearAppState()` and resets state.
-- [ ] Test guarding logic:
-  - [ ] With no profile, navigating to `/` renders onboarding placeholder.
-  - [ ] With profile, `/` does not redirect.
+- [x] Test AppProvider:
+  - [x] Uses `loadAppState()` on mount.
+  - [x] Persists state changes to localStorage via `saveAppState`.
+  - [x] `hardReset()` calls `clearAppState()` and resets state.
+  - [x] `resetAppState()` resets state without clearing localStorage.
+  - [x] `useAppContext()` throws error when used outside provider.
+- [x] Test guarding logic:
+  - [x] With no profile, navigating to `/` redirects to `/onboarding`.
+  - [x] With no profile, accessing protected routes redirects to `/onboarding`.
+  - [x] With profile, `/` does not redirect and shows Dashboard.
+  - [x] `/onboarding` is accessible even when profile is null.
 
 ---
 
