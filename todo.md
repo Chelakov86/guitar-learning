@@ -1,0 +1,621 @@
+# Interactive Guitar Learning App – Project TODO Checklist
+
+Use this file as a living checklist while implementing the app.
+
+Legend:
+- [ ] = open
+- [x] = done
+
+---
+
+## Phase 1 – Project Setup & Storage Layer
+
+### 1.1 Repo & Tooling
+
+- [ ] Create new repo and initialize git.
+- [ ] Create React + TypeScript app with Vite.
+- [ ] Add `react-router-dom` dependency.
+- [ ] Add test tooling:
+  - [ ] `vitest`
+  - [ ] `@testing-library/react`
+  - [ ] `@testing-library/jest-dom` (or equivalent)
+  - [ ] `jsdom` test environment (if needed)
+- [ ] Configure npm/yarn scripts:
+  - [ ] `dev`
+  - [ ] `build`
+  - [ ] `test`
+
+### 1.2 Core Types (AppState)
+
+- [ ] Create `src/types/appState.ts`.
+- [ ] Define `UserProfile`:
+  - [ ] `id: string`
+  - [ ] `name: string`
+  - [ ] `experienceLevel: 'absolute_beginner' | 'beginner' | 'intermediate'`
+  - [ ] `goals: string[]`
+  - [ ] `createdAt: string`
+- [ ] Define `PracticeTimeStats`:
+  - [ ] `totalMinutes: number`
+  - [ ] `weekly: { weekStart: string; minutes: number }[]`
+- [ ] Define `LessonProgress`:
+  - [ ] `lessonId: string`
+  - [ ] `completed: boolean`
+  - [ ] optional `completedAt: string`
+  - [ ] optional `lastVisitedAt: string`
+- [ ] Define `SkillProgress`:
+  - [ ] `skillId: string`
+  - [ ] `status: 'locked' | 'available' | 'in_progress' | 'mastered'`
+  - [ ] `stars: 0 | 1 | 2 | 3`
+  - [ ] optional `lastPracticedAt: string`
+- [ ] Define `SongProgress`:
+  - [ ] `songId: string`
+  - [ ] `learnedSections: string[]`
+  - [ ] optional `performanceScore: number`
+  - [ ] optional `lastPracticedAt: string`
+  - [ ] `mastered: boolean`
+- [ ] Define `SettingsState`:
+  - [ ] `leftHandedMode: boolean`
+  - [ ] `metronomeSound: 'click' | 'woodblock' | 'beep'`
+  - [ ] `masterVolume: number`
+  - [ ] `preferredTempoIncrement: 1 | 2 | 5`
+- [ ] Define `ProgressState`:
+  - [ ] `lessons: Record<string, LessonProgress>`
+  - [ ] `skills: Record<string, SkillProgress>`
+  - [ ] `songs: Record<string, SongProgress>`
+  - [ ] `practiceTime: PracticeTimeStats`
+- [ ] Define `AppState`:
+  - [ ] `version: number`
+  - [ ] `userProfile: UserProfile | null`
+  - [ ] `progress: ProgressState`
+  - [ ] `settings: SettingsState`
+
+### 1.3 Storage Layer (localStorageAdapter)
+
+- [ ] Create `src/services/localStorageAdapter.ts`.
+- [ ] Define constant `APP_STORAGE_KEY = 'guitar-app-v1'` (or similar).
+- [ ] Implement `getDefaultAppState(): AppState`.
+- [ ] Implement `loadAppState(): AppState`:
+  - [ ] Read from `localStorage` under `APP_STORAGE_KEY`.
+  - [ ] Handle missing data → return default state.
+  - [ ] Wrap `JSON.parse` in try/catch.
+  - [ ] On parse error, log and return default state.
+  - [ ] Handle version migration hook.
+- [ ] Implement `saveAppState(state: AppState): void`:
+  - [ ] `JSON.stringify` with error handling.
+  - [ ] Write to `localStorage`.
+- [ ] Implement `clearAppState(): void`:
+  - [ ] Remove key from `localStorage`.
+
+### 1.4 Versioning & Migration
+
+- [ ] Add `CURRENT_APP_VERSION` constant.
+- [ ] Implement `migrateAppState(oldState: any): AppState`:
+  - [ ] Normalize to current shape.
+  - [ ] Ensure `version` set to `CURRENT_APP_VERSION`.
+- [ ] Call `migrateAppState` inside `loadAppState` if needed.
+
+### 1.5 Tests for Storage
+
+- [ ] Create `src/services/__tests__/localStorageAdapter.test.ts`.
+- [ ] Test: returns default state when nothing stored.
+- [ ] Test: loads valid stored state correctly.
+- [ ] Test: corrupt JSON → default state, no crash.
+- [ ] Test: `saveAppState` writes to `localStorage` with correct key.
+
+---
+
+## Phase 2 – App Shell, Routing, AppContext & Reset
+
+### 2.1 AppContext
+
+- [ ] Create `src/context/AppContext.tsx`.
+- [ ] Define `AppContext` with value:
+  - [ ] `appState: AppState`
+  - [ ] `setAppState: React.Dispatch<React.SetStateAction<AppState>>`
+  - [ ] `hardReset: () => void`
+- [ ] Implement `AppProvider`:
+  - [ ] Load initial state with `loadAppState()`.
+  - [ ] Use `useState` for `appState`.
+  - [ ] `useEffect` to call `saveAppState` when `appState` changes.
+  - [ ] Implement `hardReset()`:
+    - [ ] call `clearAppState()`
+    - [ ] reset local state to `getDefaultAppState()`.
+- [ ] Implement `useAppContext()` hook that throws if context is undefined.
+
+### 2.2 Routing
+
+- [ ] Install `react-router-dom` if not already installed.
+- [ ] Update `src/main.tsx` / `src/App.tsx`:
+  - [ ] Wrap root in `<BrowserRouter>`.
+  - [ ] Wrap in `<AppProvider>`.
+- [ ] Define routes:
+  - [ ] `/onboarding` → `OnboardingPage` placeholder.
+  - [ ] `/` → `DashboardPage` placeholder.
+  - [ ] `/path` → `LearningPathPage` placeholder.
+  - [ ] `/lessons/:lessonId` → `LessonPage` placeholder.
+  - [ ] `/songs` → `SongLibraryPage` placeholder.
+  - [ ] `/songs/:songId` → `SongLessonPage` placeholder.
+  - [ ] `/theory` → `TheoryLibraryPage` placeholder.
+  - [ ] `/theory/:articleId` → `TheoryArticlePage` placeholder.
+  - [ ] `/tuner` → `TunerPage` placeholder.
+  - [ ] `/metronome` → `MetronomePage` placeholder.
+  - [ ] `/settings` → `SettingsPage` placeholder.
+
+### 2.3 Onboarding Guard
+
+- [ ] Implement a route guard / wrapper:
+  - [ ] If `userProfile === null`, redirect all main routes to `/onboarding`.
+  - [ ] Allow `/onboarding` even if profile is null.
+- [ ] Ensure after onboarding (later), `/` shows Dashboard instead.
+
+### 2.4 Tests
+
+- [ ] Test AppProvider:
+  - [ ] Uses `loadAppState()` on mount.
+  - [ ] `hardReset()` calls `clearAppState()` and resets state.
+- [ ] Test guarding logic:
+  - [ ] With no profile, navigating to `/` renders onboarding placeholder.
+  - [ ] With profile, `/` does not redirect.
+
+---
+
+## Phase 3 – Onboarding (FR-1)
+
+### 3.1 Onboarding Types & State
+
+- [ ] Confirm `UserProfile` shape matches requirements.
+- [ ] (Optional) Create `OnboardingFormState` for internal form handling.
+
+### 3.2 Onboarding UI
+
+- [ ] Implement `OnboardingPage` at `/onboarding`.
+- [ ] Inputs:
+  - [ ] Name (text input).
+  - [ ] Experience level (3 options).
+  - [ ] Goals (multi-select: checkboxes, chips, or similar).
+- [ ] Buttons:
+  - [ ] "Continue" or "Finish".
+  - [ ] Disabled until name + experience selected.
+
+### 3.3 Onboarding Logic
+
+- [ ] On valid submit:
+  - [ ] Create `UserProfile` with:
+    - [ ] generated `id`
+    - [ ] `createdAt` timestamp
+  - [ ] Create default `ProgressState` (empty maps, zero practice).
+  - [ ] Create default `SettingsState` (right-handed, click, volume 1, etc.).
+  - [ ] Set `appState.userProfile`, `appState.progress`, `appState.settings`.
+  - [ ] Navigate to `/` (Dashboard).
+
+### 3.4 Persistence & Guard
+
+- [ ] Ensure reload after onboarding keeps profile.
+- [ ] Ensure user is not redirected back to `/onboarding` once profile exists (unless reset).
+
+### 3.5 Tests
+
+- [ ] Form validation test (button disabled when fields missing).
+- [ ] On submit, profile saved in context.
+- [ ] Redirect to `/` after onboarding.
+- [ ] Reload with profile present → `/` does NOT redirect to `/onboarding`.
+
+---
+
+## Phase 4 – Dashboard (FR-2)
+
+### 4.1 Data/Service Layer
+
+- [ ] Create `src/services/progressService.ts`.
+- [ ] Implement stats helpers:
+  - [ ] `getLessonCount(progress)`.
+  - [ ] `getMasteredSkillCount(progress)`.
+  - [ ] `getMasteredSongCount(progress)`.
+  - [ ] `getLastWeekPracticeMinutes(progress)`.
+- [ ] Implement recommendation helpers:
+  - [ ] `getRecommendedSkills(progress, allSkills)`.
+  - [ ] `getRecommendedSongs(progress, allSongs)`.
+
+### 4.2 Temporary Data
+
+- [ ] Create `src/data/skills.ts` with sample `SkillNode[]`.
+- [ ] Create `src/data/songs.ts` with sample `Song[]` (or reuse later file).
+
+### 4.3 Dashboard UI
+
+- [ ] Implement `DashboardPage` at `/`:
+  - [ ] Show stats:
+    - [ ] Lessons completed.
+    - [ ] Skills mastered.
+    - [ ] Songs mastered.
+    - [ ] Weekly practice time.
+  - [ ] Show **Recommended Skills** row:
+    - [ ] 3–6 cards for suggested skills.
+  - [ ] Show **Recommended Songs** row:
+    - [ ] 3–6 cards for suggested songs.
+  - [ ] Quick nav buttons:
+    - [ ] Learning Path.
+    - [ ] Song Library.
+    - [ ] Theory Library.
+    - [ ] Tuner.
+    - [ ] Metronome.
+
+### 4.4 Tests
+
+- [ ] Unit tests for `progressService` functions.
+- [ ] Dashboard component tests:
+  - [ ] Renders all four stats correctly.
+  - [ ] Both recommended rows appear.
+  - [ ] Quick nav buttons navigate to correct routes.
+
+---
+
+## Phase 5 – Learning Path (FR-3)
+
+### 5.1 Skill Types & Data
+
+- [ ] Create or confirm `SkillNode` type in `content.ts`.
+- [ ] Implement `src/data/skills.ts` with a small graph:
+  - [ ] Several skills with prerequisites forming a path.
+  - [ ] `worldPosition` for each node.
+  - [ ] `relatedLessonId` and/or `relatedSongIds` filled where meaningful.
+
+### 5.2 Skill Status Logic
+
+- [ ] Extend `SkillProgress` and `ProgressState` if needed.
+- [ ] In `progressService` implement `computeSkillStatus`:
+  - [ ] `locked` if any prerequisite not mastered.
+  - [ ] `available` if all prerequisites mastered and this skill not mastered.
+  - [ ] `mastered` if progress says mastered.
+  - [ ] `in_progress` else.
+
+### 5.3 LearningPathPage UI
+
+- [ ] Implement `LearningPathPage` at `/path`:
+  - [ ] Render `SkillNode`s in a scrollable container.
+  - [ ] Map `worldPosition` to layout positions.
+  - [ ] Visually differentiate status states (colors/icons).
+  - [ ] On click node:
+    - [ ] Show details panel (name, description, status).
+    - [ ] Buttons:
+      - [ ] "Open related lesson" if available.
+      - [ ] "Open related song" if available.
+
+### 5.4 Tests
+
+- [ ] Unit tests for `computeSkillStatus` with various pre-conditions.
+- [ ] Component tests:
+  - [ ] Locked/available/mastered nodes render correctly.
+  - [ ] Changing a prerequisite to mastered changes dependent node status.
+  - [ ] Click node → details panel with correct actions.
+
+---
+
+## Phase 6 – Lessons & Theory Library (FR-4 & FR-9)
+
+### 6.1 Content Types
+
+- [ ] Create `src/types/content.ts`.
+- [ ] Define `Lesson` and `LessonSection`.
+- [ ] Define `TheoryArticle`.
+
+### 6.2 ContentService
+
+- [ ] Create `src/services/contentService.ts`.
+- [ ] Implement:
+  - [ ] `getLesson(id)`.
+  - [ ] `getLessonsForSkill(skillId)`.
+  - [ ] `getTheoryArticles()`.
+  - [ ] `getTheoryArticle(id)`.
+
+### 6.3 Static Content Data
+
+- [ ] Implement `src/data/lessons.ts` with example lessons.
+- [ ] Implement `src/data/theory.ts` with example articles.
+
+### 6.4 LessonPage (FR-4)
+
+- [ ] Implement `LessonPage` at `/lessons/:lessonId`:
+  - [ ] Fetch lesson by id.
+  - [ ] Render title, difficulty, tags.
+  - [ ] Render sections in order.
+  - [ ] Add "Mark lesson as completed" button.
+  - [ ] Update `LessonProgress` and `ProgressState` on completion.
+
+### 6.5 Theory Library (FR-9)
+
+- [ ] Implement `TheoryLibraryPage` at `/theory`:
+  - [ ] List theory articles, filterable by category.
+- [ ] Implement `TheoryArticlePage` at `/theory/:articleId`:
+  - [ ] Render article content.
+  - [ ] Do **not** track completion/progress.
+
+### 6.6 Tests
+
+- [ ] Unit tests for `ContentService` (lessons/theory).
+- [ ] LessonPage tests:
+  - [ ] Loads lesson by id.
+  - [ ] Mark complete updates ProgressState.
+- [ ] Theory tests:
+  - [ ] Articles list and open.
+  - [ ] No completion state is stored or displayed.
+
+---
+
+## Phase 7 – Song Library & Song Lesson (FR-7, FR-5, FR-8)
+
+### 7.1 Song Types & Data
+
+- [ ] In `content.ts`, define `Song` and `SongSection` + `ChordChange`.
+- [ ] Implement sample songs in `src/data/songs.ts`.
+
+### 7.2 ContentService Extensions
+
+- [ ] Add to `ContentService`:
+  - [ ] `getSongs()`.
+  - [ ] `getSong(id)`.
+
+### 7.3 Song Library (FR-7)
+
+- [ ] Implement `SongLibraryPage` at `/songs`:
+  - [ ] List all songs with title, artist, style, difficulty, mastery indicator.
+  - [ ] Filters:
+    - [ ] Difficulty range.
+    - [ ] Style(s).
+    - [ ] Artist text search.
+    - [ ] Chord text search (chordsUsed contains).
+  - [ ] Sorting by difficulty/title.
+  - [ ] Click song card → `/songs/:songId`.
+
+### 7.4 AudioPlayer Service (Backing Tracks)
+
+- [ ] Create `src/services/audioPlayer.ts`:
+  - [ ] `loadTrack(url)`.
+  - [ ] `play()` / `pause()`.
+  - [ ] `setPlaybackRate(rate)` for 0.5 / 0.75 / 1.0.
+  - [ ] `seekTo(seconds)`.
+- [ ] Implement `useAudioPlayer(trackUrl)` hook.
+
+### 7.5 SongLessonPage (FR-8 + FR-5)
+
+- [ ] Implement `SongLessonPage` at `/songs/:songId`:
+  - [ ] Show song metadata (title, artist, style, difficulty, BPM, chordsUsed).
+  - [ ] Show sections list with lengths.
+  - [ ] Backing track player:
+    - [ ] Play/Pause/Seek.
+    - [ ] Tempo presets: 50% / 75% / 100% (playbackRate 0.5, 0.75, 1.0).
+  - [ ] Section looping:
+    - [ ] Per-section loop toggle.
+    - [ ] While loop on, playback jumps between startTime and endTime.
+  - [ ] Audio mix:
+    - [ ] Toggle "Mute lead guitar".
+    - [ ] Toggle "Mute metronome".
+  - [ ] Mark song as mastered:
+    - [ ] Update `SongProgress.mastered` and `lastPracticedAt`.
+
+### 7.6 Tests
+
+- [ ] Unit tests for song filters.
+- [ ] SongLibrary tests:
+  - [ ] Filter/search combinations.
+  - [ ] Navigation to SongLessonPage.
+- [ ] SongLessonPage tests:
+  - [ ] Tempo presets correctly change playbackRate.
+  - [ ] Loop keeps playback in section.
+  - [ ] Mix toggles update state / volumes.
+
+---
+
+## Phase 8 – Mic Feedback Mode (FR-6)
+
+### 8.1 Pitch Detection Service
+
+- [ ] Create `src/services/pitchDetection.ts`.
+- [ ] Implement `startListening(onFrame)` using `getUserMedia` + Web Audio.
+- [ ] Implement helper to map frequencies → note names.
+
+### 8.2 Chord Analysis
+
+- [ ] Implement `analyzeChord(expectedChord, detectedNotes)`:
+  - [ ] Returns per-string state: `'correct' | 'incorrect' | 'muted'`.
+- [ ] Define chord shapes or mapping rules as needed.
+
+### 8.3 ChordDiagram Component
+
+- [ ] Create `src/components/ChordDiagram.tsx`:
+  - [ ] Props: `chordName`, `stringStates`.
+  - [ ] Render strings, with colors:
+    - [ ] Green for `correct`.
+    - [ ] Red for `incorrect`.
+    - [ ] Neutral for `muted`.
+  - [ ] Respect left-handed mode (horizontal mirroring).
+
+### 8.4 Integration into SongLessonPage
+
+- [ ] Add "Get Feedback Mode" section:
+  - [ ] Button to start/stop mic feedback.
+  - [ ] When active:
+    - [ ] Request mic permissions.
+    - [ ] On granted, start pitchDetection.
+  - [ ] Use current section's `chordSequence` to set expected chord over time.
+  - [ ] Use `analyzeChord` + `ChordDiagram` to visualize feedback.
+  - [ ] Show simple accuracy percentage.
+
+### 8.5 Error Handling
+
+- [ ] If mic denied:
+  - [ ] Show clear message.
+  - [ ] Allow user to still use backing track without feedback.
+
+### 8.6 Tests
+
+- [ ] Unit tests for `analyzeChord`.
+- [ ] Component tests with mocked pitchDetection:
+  - [ ] Correct notes → strings turn green.
+  - [ ] Incorrect → red.
+  - [ ] Denied mic → error message displayed.
+
+---
+
+## Phase 9 – Tuner (FR-10)
+
+### 9.1 Tuner Types & Tunings
+
+- [ ] Create `TunerMode` type: `'chromatic' | 'guided'`.
+- [ ] Define tuning presets:
+  - [ ] Standard E.
+  - [ ] Drop D.
+  - [ ] Standard D.
+  - [ ] Drop C.
+  - [ ] Standard Eb.
+  - [ ] Open G.
+  - [ ] Open D.
+
+### 9.2 Tuner UI
+
+- [ ] Implement `TunerPage` at `/tuner`:
+  - [ ] Toggle between Chromatic and Guided mode.
+  - [ ] Chromatic mode:
+    - [ ] Show detected pitch & nearest note.
+    - [ ] Show deviation (too low / in tune / too high).
+  - [ ] Guided mode:
+    - [ ] Dropdown for tuning preset.
+    - [ ] Per-string target notes.
+    - [ ] Indicator per string: “too low”, “in tune”, “too high”.
+
+### 9.3 Integration with pitchDetection
+
+- [ ] Reuse `startListening`.
+- [ ] Map detected pitch to note.
+- [ ] Compute difference to target per string in Guided mode.
+
+### 9.4 Tests
+
+- [ ] Unit tests for mapping note frequency and tuning logic.
+- [ ] Component tests:
+  - [ ] All tuning presets available.
+  - [ ] Mode toggle changes UI.
+  - [ ] Mic-denied path shows error with retry option.
+
+---
+
+## Phase 10 – Metronome (FR-11)
+
+### 10.1 Metronome Engine
+
+- [ ] Create `src/services/metronomeEngine.ts`.
+- [ ] Implement `startMetronome(options)`:
+  - [ ] Accept `bpm`, `timeSignature`, `sound`, `volume`, `onTick`.
+  - [ ] Use Web Audio for stable tick scheduling.
+  - [ ] Accent beat 1 (volume or different sample).
+- [ ] Implement `stopMetronome` via returned function.
+
+### 10.2 Metronome UI
+
+- [ ] Implement `MetronomePage` at `/metronome`:
+  - [ ] BPM:
+    - [ ] Numeric input.
+    - [ ] +/- buttons.
+  - [ ] Tap tempo button:
+    - [ ] Compute BPM from last 3–5 taps.
+  - [ ] Time signature selector:
+    - [ ] 2/4, 3/4, 4/4, 6/8.
+  - [ ] Start/Stop button.
+  - [ ] Visual beat indicator (accent on beat 1).
+
+### 10.3 Settings Integration
+
+- [ ] Use `SettingsState.metronomeSound`.
+- [ ] Use `SettingsState.masterVolume`.
+- [ ] Ensure changes in Settings reflect in Metronome.
+
+### 10.4 Tests
+
+- [ ] Unit tests for tap-tempo utility.
+- [ ] Component tests:
+  - [ ] Changing time signature changes accent pattern.
+  - [ ] Tap tempo updates BPM.
+  - [ ] Start/Stop toggles metronome correctly.
+
+---
+
+## Phase 11 – Settings, Left-Handed Mode & Reset (FR-12)
+
+### 11.1 Settings Page UI
+
+- [ ] Implement `SettingsPage` at `/settings`.
+- [ ] Display:
+  - [ ] Current user name and experience level (read-only).
+- [ ] Controls:
+  - [ ] Left-handed mode toggle.
+  - [ ] Metronome sound dropdown.
+  - [ ] Master volume slider.
+  - [ ] (Optional) "Change My Path" button → `/onboarding`.
+  - [ ] "Reset All Progress & Settings" button (with confirmation dialog).
+
+### 11.2 Left-Handed Mode Integration
+
+- [ ] Wire toggle to `SettingsState.leftHandedMode`.
+- [ ] Ensure:
+  - [ ] `ChordDiagram` flips string order when enabled.
+  - [ ] Any fretboard views respect left-handed mode.
+  - [ ] Behavior consistent across Lessons, SongLesson, Mic Feedback, Tuner (where applicable).
+
+### 11.3 Reset Behavior
+
+- [ ] On confirm reset:
+  - [ ] Call `hardReset()` from context.
+  - [ ] Navigate to `/onboarding`.
+- [ ] After reset + reload:
+  - [ ] App behaves as first visit (Onboarding shown).
+
+### 11.4 Tests
+
+- [ ] SettingsPage tests:
+  - [ ] Toggling left-handed mode updates context and flips diagram.
+  - [ ] Changing metronome sound and volume persists across reload.
+  - [ ] Reset clears state and navigates to `/onboarding`.
+
+---
+
+## Phase 12 – Integration, Accessibility & E2E
+
+### 12.1 Navigation Integration
+
+- [ ] Verify full navigation flow:
+  - [ ] First visit → `/onboarding`.
+  - [ ] Complete onboarding → `/` (Dashboard).
+  - [ ] Dashboard → Path/Songs/Theory/Tuner/Metronome/Settings.
+  - [ ] Learning Path → related lesson/song.
+  - [ ] Settings → Reset → `/onboarding`.
+
+### 12.2 Accessibility Pass
+
+- [ ] Add `aria-label` to icon-only buttons.
+- [ ] Ensure all controls are focusable via keyboard.
+- [ ] Provide visible focus styles.
+- [ ] Ensure color is not the only cue (e.g. text, icons, or patterns for states).
+
+### 12.3 E2E Tests
+
+- [ ] Configure Cypress or Playwright.
+- [ ] Implement golden-path scenarios:
+  - [ ] Scenario 1: First-time onboarding → Dashboard → open lesson → mark complete → see stats update.
+  - [ ] Scenario 2: Song Library → open song → backing track at 50% → loop section → mute metronome → stop.
+  - [ ] Scenario 3: Mic Feedback → handle denied mic permission gracefully.
+  - [ ] Scenario 4: Tuner guided mode → select tuning → verify UI.
+  - [ ] Scenario 5: Metronome → change time signature and tempo via tap → start/stop.
+  - [ ] Scenario 6: Settings → change left-handed + metronome sound → refresh → verify persistence → reset all → onboarding again.
+
+### 12.4 Final QA
+
+- [ ] Manual test on at least:
+  - [ ] Chrome desktop.
+  - [ ] Another browser (Firefox/Safari/Edge).
+- [ ] Spot-check on tablet/mobile if in scope.
+- [ ] Check performance during playback + feedback.
+- [ ] Confirm there are no obvious console errors.
+
+---
+
+End of `todo.md`.
