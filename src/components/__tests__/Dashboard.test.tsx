@@ -111,6 +111,7 @@ describe('Dashboard', () => {
         'song1': {
           songId: 'song1',
           proficiency: 'performance_ready',
+          mastered: true,
           targetTempoBpm: 120,
           currentTempoPercent: 100,
           lastPracticedAt: '2024-01-01T00:00:00Z',
@@ -213,7 +214,7 @@ describe('Dashboard', () => {
       'skill1': {
         skillId: 'skill1',
         status: 'mastered',
-        masteryScore: 100,
+        stars: 3,
         lastUpdatedAt: '2024-01-01T00:00:00Z',
       },
     };

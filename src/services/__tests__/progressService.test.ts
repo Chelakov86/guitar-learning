@@ -113,6 +113,7 @@ describe('progressService', () => {
           'song1': {
             songId: 'song1',
             proficiency: 'learning',
+            mastered: false,
             targetTempoBpm: 120,
             currentTempoPercent: 75,
             lastPracticedAt: '2024-01-01T00:00:00Z',
@@ -131,6 +132,7 @@ describe('progressService', () => {
           'song1': {
             songId: 'song1',
             proficiency: 'performance_ready',
+            mastered: true,
             targetTempoBpm: 120,
             currentTempoPercent: 100,
             lastPracticedAt: '2024-01-01T00:00:00Z',
@@ -138,6 +140,7 @@ describe('progressService', () => {
           'song2': {
             songId: 'song2',
             proficiency: 'learning',
+            mastered: false,
             targetTempoBpm: 100,
             currentTempoPercent: 80,
             lastPracticedAt: '2024-01-02T00:00:00Z',
@@ -145,6 +148,7 @@ describe('progressService', () => {
           'song3': {
             songId: 'song3',
             proficiency: 'performance_ready',
+            mastered: true,
             targetTempoBpm: 90,
             currentTempoPercent: 100,
             lastPracticedAt: '2024-01-03T00:00:00Z',
@@ -373,6 +377,7 @@ describe('progressService', () => {
           'song1': {
             songId: 'song1',
             proficiency: 'performance_ready',
+            mastered: true,
             targetTempoBpm: 120,
             currentTempoPercent: 100,
             lastPracticedAt: '2024-01-01T00:00:00Z',
@@ -393,6 +398,7 @@ describe('progressService', () => {
           'song1': {
             songId: 'song1',
             proficiency: 'learning',
+            mastered: false,
             targetTempoBpm: 120,
             currentTempoPercent: 75,
             lastPracticedAt: '2024-01-01T00:00:00Z',

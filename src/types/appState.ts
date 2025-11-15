@@ -34,6 +34,7 @@ export type SongProficiency = 'not_started' | 'learning' | 'performance_ready';
 export interface SongProgress {
   songId: string;
   proficiency: SongProficiency;
+  mastered: boolean;
   targetTempoBpm: number;
   currentTempoPercent: number; // e.g. 75 => practicing at 75% speed
   lastPracticedAt: string | null;

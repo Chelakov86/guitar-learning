@@ -16,10 +16,12 @@ export function getMasteredSkillCount(progress: ProgressState): number {
 }
 
 /**
- * Get the count of mastered songs (performance_ready proficiency)
+ * Get the count of mastered songs (mastered flag or performance_ready proficiency)
  */
 export function getMasteredSongCount(progress: ProgressState): number {
-  return Object.values(progress.songs).filter(song => song.proficiency === 'performance_ready').length;
+  return Object.values(progress.songs).filter(song => 
+    (song.mastered !== undefined ? song.mastered : false) || song.proficiency === 'performance_ready'
+  ).length;
 }
 
 /**
@@ -175,7 +177,7 @@ export function computeSkillStatus(
   
   // All prerequisites met (or no prerequisites)
   // If there's progress but not mastered, it's in_progress
-  if (skillProgress && skillProgress.status !== 'mastered') {
+  if (skillProgress) {
     // If status is already in_progress, return it
     if (skillProgress.status === 'in_progress') {
       return 'in_progress';

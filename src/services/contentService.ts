@@ -1,6 +1,7 @@
 import { lessons } from '../data/lessons';
 import { theoryArticles } from '../data/theory';
-import type { Lesson, TheoryArticle } from '../types/content';
+import { songs } from '../data/songs';
+import type { Lesson, TheoryArticle, Song } from '../types/content';
 
 /**
  * Get a lesson by its ID
@@ -28,5 +29,19 @@ export function getTheoryArticles(): TheoryArticle[] {
  */
 export function getTheoryArticle(id: string): TheoryArticle | undefined {
   return theoryArticles.find(article => article.id === id);
+}
+
+/**
+ * Get all songs
+ */
+export function getSongs(): Song[] {
+  return [...songs];
+}
+
+/**
+ * Get a song by its ID
+ */
+export function getSong(id: string): Song | undefined {
+  return songs.find(song => song.id === id);
 }
 
