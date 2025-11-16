@@ -1,8 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
 import { getSong } from '../services/contentService';
 import { useAudioPlayer } from '../hooks/useAudioPlayer';
+import { startListening, frequencyToNote } from '../services/pitchDetection';
+import { analyzeChord, type StringState } from '../services/chordAnalysis';
+import ChordDiagram from './ChordDiagram';
 import './Song.css';
 
 export default function Song() {
@@ -22,6 +25,15 @@ export default function Song() {
   const [muteLeadGuitar, setMuteLeadGuitar] = useState(false);
   const [muteMetronome, setMuteMetronome] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1.0);
+  
+  // Feedback mode state
+  const [isFeedbackModeActive, setIsFeedbackModeActive] = useState(false);
+  const [micPermissionError, setMicPermissionError] = useState<string | null>(null);
+  const [currentChord, setCurrentChord] = useState<string | null>(null);
+  const [stringStates, setStringStates] = useState<StringState[]>(['muted', 'muted', 'muted', 'muted', 'muted', 'muted']);
+  const [accuracy, setAccuracy] = useState<number>(0);
+  const stopListeningRef = useRef<(() => void) | null>(null);
+  const accuracyHistoryRef = useRef<number[]>([]);
 
   // Get song progress
   const songProgress = song ? appState.progress.songs[song.id] : undefined;
@@ -97,6 +109,125 @@ export default function Song() {
   const seekToSection = (startTime: number) => {
     audioPlayer.seekTo(startTime);
   };
+
+  // Get current expected chord based on audio time
+  const getCurrentChord = useCallback((): string | null => {
+    if (!song) return null;
+
+    const currentTime = audioPlayer.currentTime;
+
+    // Find the section that contains the current time
+    const currentSection = song.sections.find(
+      (section) => currentTime >= section.startTime && currentTime < section.endTime
+    );
+
+    if (!currentSection || currentSection.chordSequence.length === 0) {
+      return null;
+    }
+
+    // Calculate time within the section
+    const timeInSection = currentTime - currentSection.startTime;
+
+    // Find the current chord based on chord sequence
+    let currentChord: string | null = null;
+    for (let i = currentSection.chordSequence.length - 1; i >= 0; i--) {
+      const chordChange = currentSection.chordSequence[i];
+      if (timeInSection >= chordChange.time) {
+        currentChord = chordChange.chord;
+        break;
+      }
+    }
+
+    // If no chord found, use the first chord in the sequence
+    if (!currentChord && currentSection.chordSequence.length > 0) {
+      currentChord = currentSection.chordSequence[0].chord;
+    }
+
+    return currentChord;
+  }, [song, audioPlayer.currentTime]);
+
+  // Update current chord when audio time changes
+  // Use useMemo to derive current chord instead of setState in effect
+  const derivedCurrentChord = useMemo(() => {
+    if (isFeedbackModeActive && song) {
+      return getCurrentChord();
+    }
+    return null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFeedbackModeActive, song, getCurrentChord, audioPlayer.currentTime]);
+  
+  useEffect(() => {
+    setCurrentChord(derivedCurrentChord);
+  }, [derivedCurrentChord]);
+
+  // Handle feedback mode toggle
+  const toggleFeedbackMode = useCallback(async () => {
+    if (isFeedbackModeActive) {
+      // Stop feedback mode
+      if (stopListeningRef.current) {
+        stopListeningRef.current();
+        stopListeningRef.current = null;
+      }
+      setIsFeedbackModeActive(false);
+      setMicPermissionError(null);
+      setStringStates(['muted', 'muted', 'muted', 'muted', 'muted', 'muted']);
+      setAccuracy(0);
+      accuracyHistoryRef.current = [];
+    } else {
+      // Start feedback mode
+      setMicPermissionError(null);
+      try {
+        const stopFn = await startListening((frequencies: number[]) => {
+          // Convert frequencies to note names
+          const detectedNotes = frequencies
+            .map((freq) => frequencyToNote(freq))
+            .filter((note) => note !== '');
+
+          // Get current expected chord
+          const expectedChord = getCurrentChord();
+          if (expectedChord) {
+            // Analyze chord
+            const states = analyzeChord(expectedChord, detectedNotes);
+            setStringStates(states);
+
+            // Calculate accuracy (percentage of correct strings)
+            const correctCount = states.filter((s) => s === 'correct').length;
+            const totalCount = states.filter((s) => s !== 'muted').length;
+            const currentAccuracy = totalCount > 0 ? (correctCount / totalCount) * 100 : 0;
+
+            // Update rolling average
+            accuracyHistoryRef.current.push(currentAccuracy);
+            if (accuracyHistoryRef.current.length > 10) {
+              accuracyHistoryRef.current.shift();
+            }
+            const avgAccuracy =
+              accuracyHistoryRef.current.reduce((sum, acc) => sum + acc, 0) /
+              accuracyHistoryRef.current.length;
+            setAccuracy(Math.round(avgAccuracy));
+          }
+        });
+
+        stopListeningRef.current = stopFn;
+        setIsFeedbackModeActive(true);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : 'Failed to access microphone. Please check your browser permissions.';
+        setMicPermissionError(errorMessage);
+        setIsFeedbackModeActive(false);
+      }
+    }
+  }, [isFeedbackModeActive, getCurrentChord]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (stopListeningRef.current) {
+        stopListeningRef.current();
+      }
+    };
+  }, []);
 
   if (!song) {
     return (
@@ -294,6 +425,60 @@ export default function Song() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* Get Feedback Mode */}
+      <section className="feedback-section">
+        <h2>Get Feedback Mode</h2>
+        <p className="feedback-description">
+          Practice with real-time feedback on your chord accuracy. Your microphone will analyze
+          the notes you play and show which strings are correct (green) or incorrect (red).
+        </p>
+
+        <div className="feedback-controls">
+          <button
+            className={`feedback-toggle-button ${isFeedbackModeActive ? 'active' : ''}`}
+            onClick={toggleFeedbackMode}
+            disabled={!song}
+          >
+            {isFeedbackModeActive ? '🛑 Stop Feedback' : '🎤 Start Feedback'}
+          </button>
+
+          {micPermissionError && (
+            <div className="feedback-error">
+              <p>⚠️ {micPermissionError}</p>
+              <p className="error-hint">
+                Please allow microphone access in your browser settings and try again. You can
+                still practice with the backing track without feedback.
+              </p>
+            </div>
+          )}
+
+          {isFeedbackModeActive && (
+            <div className="feedback-display">
+              {currentChord ? (
+                <>
+                  <div className="current-chord-info">
+                    <h3>Current Chord: {currentChord}</h3>
+                    <div className="accuracy-display">
+                      Accuracy: {accuracy}%
+                    </div>
+                  </div>
+                  <ChordDiagram
+                    chordName={currentChord}
+                    stringStates={stringStates}
+                    leftHanded={appState.settings.leftHandedMode}
+                  />
+                </>
+              ) : (
+                <div className="no-chord-message">
+                  <p>Waiting for chord sequence...</p>
+                  <p className="hint">Start playing the backing track to see chord feedback.</p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
 

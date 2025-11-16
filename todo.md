@@ -458,54 +458,59 @@ Legend:
 
 ---
 
-## Phase 8 – Mic Feedback Mode (FR-6)
+## Phase 8 – Mic Feedback Mode (FR-6) ✅ COMPLETE
+
+**Status:** All Phase 8 tasks completed. Mic feedback mode is fully implemented with pitch detection, chord analysis, visual feedback via chord diagrams, real-time accuracy tracking, error handling, and comprehensive tests.
 
 ### 8.1 Pitch Detection Service
 
-- [ ] Create `src/services/pitchDetection.ts`.
-- [ ] Implement `startListening(onFrame)` using `getUserMedia` + Web Audio.
-- [ ] Implement helper to map frequencies → note names.
+- [x] Create `src/services/pitchDetection.ts`.
+- [x] Implement `startListening(onFrame)` using `getUserMedia` + Web Audio.
+- [x] Implement helper to map frequencies → note names (`frequencyToNote` function).
 
 ### 8.2 Chord Analysis
 
-- [ ] Implement `analyzeChord(expectedChord, detectedNotes)`:
-  - [ ] Returns per-string state: `'correct' | 'incorrect' | 'muted'`.
-- [ ] Define chord shapes or mapping rules as needed.
+- [x] Implement `analyzeChord(expectedChord, detectedNotes)`:
+  - [x] Returns per-string state: `'correct' | 'incorrect' | 'muted'`.
+- [x] Define chord shapes or mapping rules as needed (chord definitions for common open chords and power chords).
 
 ### 8.3 ChordDiagram Component
 
-- [ ] Create `src/components/ChordDiagram.tsx`:
-  - [ ] Props: `chordName`, `stringStates`.
-  - [ ] Render strings, with colors:
-    - [ ] Green for `correct`.
-    - [ ] Red for `incorrect`.
-    - [ ] Neutral for `muted`.
-  - [ ] Respect left-handed mode (horizontal mirroring).
+- [x] Create `src/components/ChordDiagram.tsx`:
+  - [x] Props: `chordName`, `stringStates`.
+  - [x] Render strings, with colors:
+    - [x] Green for `correct`.
+    - [x] Red for `incorrect`.
+    - [x] Neutral for `muted`.
+  - [x] Respect left-handed mode (horizontal mirroring).
 
 ### 8.4 Integration into SongLessonPage
 
-- [ ] Add "Get Feedback Mode" section:
-  - [ ] Button to start/stop mic feedback.
-  - [ ] When active:
-    - [ ] Request mic permissions.
-    - [ ] On granted, start pitchDetection.
-  - [ ] Use current section's `chordSequence` to set expected chord over time.
-  - [ ] Use `analyzeChord` + `ChordDiagram` to visualize feedback.
-  - [ ] Show simple accuracy percentage.
+- [x] Add "Get Feedback Mode" section:
+  - [x] Button to start/stop mic feedback.
+  - [x] When active:
+    - [x] Request mic permissions.
+    - [x] On granted, start pitchDetection.
+  - [x] Use current section's `chordSequence` to set expected chord over time.
+  - [x] Use `analyzeChord` + `ChordDiagram` to visualize feedback.
+  - [x] Show simple accuracy percentage (rolling average).
 
 ### 8.5 Error Handling
 
-- [ ] If mic denied:
-  - [ ] Show clear message.
-  - [ ] Allow user to still use backing track without feedback.
+- [x] If mic denied:
+  - [x] Show clear message.
+  - [x] Allow user to still use backing track without feedback.
 
 ### 8.6 Tests
 
-- [ ] Unit tests for `analyzeChord`.
-- [ ] Component tests with mocked pitchDetection:
-  - [ ] Correct notes → strings turn green.
-  - [ ] Incorrect → red.
-  - [ ] Denied mic → error message displayed.
+- [x] Unit tests for `analyzeChord` (9 tests in `chordAnalysis.test.ts`).
+- [x] Component tests with mocked pitchDetection:
+  - [x] Correct notes → strings turn green.
+  - [x] Incorrect → red.
+  - [x] Denied mic → error message displayed.
+- [x] Unit tests for pitch detection service (9 tests in `pitchDetection.test.ts`).
+- [x] Component tests for ChordDiagram (9 tests in `ChordDiagram.test.tsx`).
+- [x] Integration tests for feedback mode in Song component (7 tests in `Song.test.tsx`).
 
 ---
 

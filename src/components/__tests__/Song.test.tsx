@@ -54,13 +54,9 @@ const mockSong: SongType = {
   ],
 };
 
+const mockGetSong = vi.fn();
 vi.mock('../../services/contentService', () => ({
-  getSong: vi.fn((id: string) => {
-    if (id === 'song1') {
-      return mockSong;
-    }
-    return undefined;
-  }),
+  getSong: (id: string) => mockGetSong(id),
   getSongs: vi.fn(() => []),
 }));
 
@@ -87,13 +83,35 @@ vi.mock('../../hooks/useAudioPlayer', () => ({
   useAudioPlayer: vi.fn(() => mockAudioPlayer),
 }));
 
+// Mock pitch detection
+const mockStopListening = vi.fn();
+vi.mock('../../services/pitchDetection', () => ({
+  startListening: vi.fn(() => Promise.resolve(mockStopListening)),
+  frequencyToNote: vi.fn((freq: number) => {
+    // Simple mock: return note based on frequency
+    if (freq > 200) return 'C4';
+    if (freq > 150) return 'G3';
+    return 'E3';
+  }),
+}));
+
+// Mock chord analysis
+vi.mock('../../services/chordAnalysis', () => ({
+  analyzeChord: vi.fn((chord: string) => {
+    // Mock: return all correct for known chords
+    if (chord === 'Em' || chord === 'G' || chord === 'D' || chord === 'C') {
+      return ['correct', 'correct', 'correct', 'correct', 'correct', 'correct'];
+    }
+    return ['muted', 'muted', 'muted', 'muted', 'muted', 'muted'];
+  }),
+}));
+
 describe('Song', () => {
   beforeEach(() => {
     // Reset mock call history but keep implementation
-    // The mock implementation is already set up in the factory function
-    vi.mocked(contentService.getSong).mockClear();
+    mockGetSong.mockClear();
     // Re-setup the implementation to ensure it's correct
-    vi.mocked(contentService.getSong).mockImplementation((id: string) => {
+    mockGetSong.mockImplementation((id: string) => {
       if (id === 'song1') {
         return mockSong;
       }
@@ -106,6 +124,12 @@ describe('Song', () => {
         (fn as any).mockClear();
       }
     });
+    // Reset pitch detection mocks
+    mockStopListening.mockClear();
+    mockAudioPlayer.currentTime = 0;
+    mockAudioPlayer.isPlaying = false;
+    
+    // Reset pitch detection mock implementation is handled by vi.mock at module level
   });
 
   const renderSong = (songId: string, initialState = createInitialAppState()) => {
@@ -280,6 +304,111 @@ describe('Song', () => {
     
     const backButton = screen.getByRole('button', { name: /Back to Library/i });
     expect(backButton).toBeInTheDocument();
+  });
+
+  describe('Feedback Mode', () => {
+    it('renders feedback section', () => {
+      renderSong('song1');
+      
+      expect(screen.getByText(/Get Feedback Mode/i)).toBeInTheDocument();
+      expect(screen.getByText(/Start Feedback/i)).toBeInTheDocument();
+    });
+
+    it('shows feedback description', () => {
+      renderSong('song1');
+      
+      expect(screen.getByText(/Practice with real-time feedback/i)).toBeInTheDocument();
+    });
+
+    it('starts feedback mode when button is clicked', async () => {
+      const { startListening } = await import('../../services/pitchDetection');
+      
+      renderSong('song1');
+      
+      const feedbackButton = screen.getByRole('button', { name: /Start Feedback/i });
+      fireEvent.click(feedbackButton);
+      
+      await waitFor(() => {
+        expect(startListening).toHaveBeenCalled();
+      });
+      
+      expect(screen.getByRole('button', { name: /Stop Feedback/i })).toBeInTheDocument();
+    });
+
+    it('stops feedback mode when stop button is clicked', async () => {
+      const { startListening } = await import('../../services/pitchDetection');
+      
+      renderSong('song1');
+      
+      const feedbackButton = screen.getByRole('button', { name: /Start Feedback/i });
+      fireEvent.click(feedbackButton);
+      
+      await waitFor(() => {
+        expect(startListening).toHaveBeenCalled();
+      });
+      
+      const stopButton = screen.getByRole('button', { name: /Stop Feedback/i });
+      fireEvent.click(stopButton);
+      
+      await waitFor(() => {
+        expect(mockStopListening).toHaveBeenCalled();
+      });
+    });
+
+    it('shows error message when mic permission is denied', async () => {
+      const { startListening } = await import('../../services/pitchDetection');
+      vi.mocked(startListening).mockRejectedValueOnce(new Error('Permission denied'));
+      
+      renderSong('song1');
+      
+      const feedbackButton = screen.getByRole('button', { name: /Start Feedback/i });
+      fireEvent.click(feedbackButton);
+      
+      await waitFor(() => {
+        expect(screen.getByText(/Failed to access microphone/i)).toBeInTheDocument();
+      });
+    });
+
+    it('shows current chord when feedback is active and audio is playing', async () => {
+      const { startListening } = await import('../../services/pitchDetection');
+      
+      // Set current time to be within a section
+      mockAudioPlayer.currentTime = 1; // Within intro section (0-16)
+      
+      renderSong('song1');
+      
+      const feedbackButton = screen.getByRole('button', { name: /Start Feedback/i });
+      fireEvent.click(feedbackButton);
+      
+      await waitFor(() => {
+        expect(startListening).toHaveBeenCalled();
+      });
+      
+      // Should show current chord (Em is first chord in intro at time 0)
+      await waitFor(() => {
+        expect(screen.getByText(/Current Chord: Em/i)).toBeInTheDocument();
+      });
+    });
+
+    it('shows waiting message when no chord is available', async () => {
+      const { startListening } = await import('../../services/pitchDetection');
+      
+      // Set current time outside any section
+      mockAudioPlayer.currentTime = 100;
+      
+      renderSong('song1');
+      
+      const feedbackButton = screen.getByRole('button', { name: /Start Feedback/i });
+      fireEvent.click(feedbackButton);
+      
+      await waitFor(() => {
+        expect(startListening).toHaveBeenCalled();
+      });
+      
+      await waitFor(() => {
+        expect(screen.getByText(/Waiting for chord sequence/i)).toBeInTheDocument();
+      });
+    });
   });
 });
 

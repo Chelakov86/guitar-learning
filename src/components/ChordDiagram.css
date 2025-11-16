@@ -1,0 +1,116 @@
+.chord-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+  background: var(--background-color, #ffffff);
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.chord-name {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  color: var(--text-color, #333);
+}
+
+.chord-fretboard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.chord-string-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.string-label {
+  width: 1.5rem;
+  text-align: center;
+  font-weight: bold;
+  font-size: 0.9rem;
+  color: var(--text-color, #666);
+}
+
+.string-line {
+  flex: 1;
+  height: 3px;
+  background-color: #ddd;
+  border-radius: 2px;
+  transition: background-color 0.2s ease;
+  position: relative;
+}
+
+.string-line.string-correct {
+  background-color: #4caf50;
+  box-shadow: 0 0 4px rgba(76, 175, 80, 0.5);
+}
+
+.string-line.string-incorrect {
+  background-color: #f44336;
+  box-shadow: 0 0 4px rgba(244, 67, 54, 0.5);
+}
+
+.string-line.string-muted {
+  background-color: #9e9e9e;
+  opacity: 0.5;
+}
+
+.string-state-indicator {
+  width: 1.5rem;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.chord-legend {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: var(--text-color, #666);
+  margin-top: 0.5rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.legend-color.correct {
+  background-color: #4caf50;
+}
+
+.legend-color.incorrect {
+  background-color: #f44336;
+}
+
+.legend-color.muted {
+  background-color: #9e9e9e;
+}
+
+/* Left-handed mode */
+.chord-diagram.left-handed {
+  transform: scaleX(-1);
+}
+
+.chord-diagram.left-handed .chord-name,
+.chord-diagram.left-handed .chord-legend {
+  transform: scaleX(-1);
+}
+
+
