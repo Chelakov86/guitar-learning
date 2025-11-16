@@ -142,7 +142,11 @@ export async function startListening(
 
     // Process audio frames
     const processFrame = () => {
-      if (!isRunning || !analyser) return;
+      // Check if we should continue before processing
+      if (!isRunning || !analyser) {
+        animationFrameId = null;
+        return;
+      }
 
       // Get time domain data
       analyser.getFloatTimeDomainData(dataArray);
@@ -151,8 +155,12 @@ export async function startListening(
       const frequencies = analyzeAudioFrame(dataArray, sampleRate);
       onFrame(frequencies);
 
-      // Continue processing
-      animationFrameId = requestAnimationFrame(processFrame);
+      // Only schedule next frame if still running
+      if (isRunning && analyser) {
+        animationFrameId = requestAnimationFrame(processFrame);
+      } else {
+        animationFrameId = null;
+      }
     };
 
     // Start processing

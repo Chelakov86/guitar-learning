@@ -27,6 +27,10 @@ export class AudioPlayer {
   private stateListeners: Set<(state: AudioPlayerState) => void> = new Set();
   private loopSection: { startTime: number; endTime: number } | null = null;
   private timeUpdateInterval: number | null = null;
+  // Store event handler references for proper cleanup
+  private loadedMetadataHandler: (() => void) | null = null;
+  private errorHandler: (() => void) | null = null;
+  private endedHandler: (() => void) | null = null;
 
   /**
    * Load a backing track
@@ -47,22 +51,24 @@ export class AudioPlayer {
       this.audio = new Audio(url);
       this.audio.preload = 'auto';
       
-      // Set up event listeners
-      this.audio.addEventListener('loadedmetadata', () => {
+      // Set up event listeners - store references for proper cleanup
+      this.loadedMetadataHandler = () => {
         this.setState({
           duration: this.audio?.duration || 0,
           isLoading: false,
         });
-      });
+      };
+      this.audio.addEventListener('loadedmetadata', this.loadedMetadataHandler);
 
-      this.audio.addEventListener('error', () => {
+      this.errorHandler = () => {
         this.setState({
           error: 'Failed to load audio track',
           isLoading: false,
         });
-      });
+      };
+      this.audio.addEventListener('error', this.errorHandler);
 
-      this.audio.addEventListener('ended', () => {
+      this.endedHandler = () => {
         if (this.loopSection) {
           // If looping, restart from section start
           this.seekTo(this.loopSection.startTime);
@@ -70,7 +76,8 @@ export class AudioPlayer {
         } else {
           this.setState({ isPlaying: false, currentTime: 0 });
         }
-      });
+      };
+      this.audio.addEventListener('ended', this.endedHandler);
 
       // Load the audio
       await this.audio.load();
@@ -284,9 +291,19 @@ export class AudioPlayer {
     }
 
     if (this.audio) {
-      this.audio.removeEventListener('loadedmetadata', () => {});
-      this.audio.removeEventListener('error', () => {});
-      this.audio.removeEventListener('ended', () => {});
+      // Remove event listeners using stored references
+      if (this.loadedMetadataHandler) {
+        this.audio.removeEventListener('loadedmetadata', this.loadedMetadataHandler);
+        this.loadedMetadataHandler = null;
+      }
+      if (this.errorHandler) {
+        this.audio.removeEventListener('error', this.errorHandler);
+        this.errorHandler = null;
+      }
+      if (this.endedHandler) {
+        this.audio.removeEventListener('ended', this.endedHandler);
+        this.endedHandler = null;
+      }
       this.audio = null;
     }
 

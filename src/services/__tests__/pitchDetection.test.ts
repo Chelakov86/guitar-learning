@@ -1,7 +1,11 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { frequencyToNote, GUITAR_STRING_FREQUENCIES } from '../pitchDetection';
 
 describe('pitchDetection', () => {
+  // Track pending timeouts and animation frames for cleanup
+  const pendingTimeouts = new Set<NodeJS.Timeout>();
+  const pendingAnimationFrames = new Map<number, NodeJS.Timeout>();
+
   describe('frequencyToNote', () => {
     it('converts A4 (440 Hz) to correct note', () => {
       const note = frequencyToNote(440);
@@ -40,7 +44,15 @@ describe('pitchDetection', () => {
   });
 
   describe('startListening', () => {
+    let animationFrameIdCounter = 0;
+
     beforeEach(() => {
+      // Clear any pending timeouts from previous tests
+      pendingTimeouts.forEach((timeout) => clearTimeout(timeout));
+      pendingTimeouts.clear();
+      pendingAnimationFrames.clear();
+      animationFrameIdCounter = 0;
+
       // Mock MediaDevices API
       global.navigator = {
         ...global.navigator,
@@ -76,12 +88,34 @@ describe('pitchDetection', () => {
       global.AudioContext = MockAudioContext as typeof AudioContext;
       global.webkitAudioContext = MockAudioContext as typeof AudioContext;
 
-      // Mock requestAnimationFrame
+      // Mock requestAnimationFrame - track timeouts for cleanup
       global.requestAnimationFrame = vi.fn((cb) => {
-        setTimeout(cb, 16);
-        return 1;
+        const id = ++animationFrameIdCounter;
+        const timeout = setTimeout(() => {
+          pendingTimeouts.delete(timeout);
+          pendingAnimationFrames.delete(id);
+          cb(performance.now());
+        }, 16);
+        pendingTimeouts.add(timeout);
+        pendingAnimationFrames.set(id, timeout);
+        return id;
       });
-      global.cancelAnimationFrame = vi.fn();
+      
+      global.cancelAnimationFrame = vi.fn((id: number) => {
+        const timeout = pendingAnimationFrames.get(id);
+        if (timeout) {
+          clearTimeout(timeout);
+          pendingTimeouts.delete(timeout);
+          pendingAnimationFrames.delete(id);
+        }
+      });
+    });
+
+    afterEach(() => {
+      // Clean up any remaining timeouts
+      pendingTimeouts.forEach((timeout) => clearTimeout(timeout));
+      pendingTimeouts.clear();
+      pendingAnimationFrames.clear();
     });
 
     it('requests microphone access', async () => {

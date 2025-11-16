@@ -30,10 +30,20 @@ export default function Song() {
   const [isFeedbackModeActive, setIsFeedbackModeActive] = useState(false);
   const [micPermissionError, setMicPermissionError] = useState<string | null>(null);
   const [currentChord, setCurrentChord] = useState<string | null>(null);
-  const [stringStates, setStringStates] = useState<StringState[]>(['muted', 'muted', 'muted', 'muted', 'muted', 'muted']);
+  const initialStringStates: StringState[] = ['muted', 'muted', 'muted', 'muted', 'muted', 'muted'];
+  const [stringStates, setStringStates] = useState<StringState[]>(initialStringStates);
   const [accuracy, setAccuracy] = useState<number>(0);
   const stopListeningRef = useRef<(() => void) | null>(null);
+  const feedbackRequestIdRef = useRef(0);
   const accuracyHistoryRef = useRef<number[]>([]);
+
+  const cancelFeedbackMode = useCallback(() => {
+    feedbackRequestIdRef.current += 1;
+    if (stopListeningRef.current) {
+      stopListeningRef.current();
+      stopListeningRef.current = null;
+    }
+  }, []);
 
   // Get song progress
   const songProgress = song ? appState.progress.songs[song.id] : undefined;
@@ -164,18 +174,16 @@ export default function Song() {
   const toggleFeedbackMode = useCallback(async () => {
     if (isFeedbackModeActive) {
       // Stop feedback mode
-      if (stopListeningRef.current) {
-        stopListeningRef.current();
-        stopListeningRef.current = null;
-      }
+      cancelFeedbackMode();
       setIsFeedbackModeActive(false);
       setMicPermissionError(null);
-      setStringStates(['muted', 'muted', 'muted', 'muted', 'muted', 'muted']);
+      setStringStates([...initialStringStates]);
       setAccuracy(0);
       accuracyHistoryRef.current = [];
     } else {
       // Start feedback mode
       setMicPermissionError(null);
+      const requestId = feedbackRequestIdRef.current;
       try {
         const stopFn = await startListening((frequencies: number[]) => {
           // Convert frequencies to note names
@@ -207,9 +215,17 @@ export default function Song() {
           }
         });
 
+        if (feedbackRequestIdRef.current !== requestId) {
+          stopFn();
+          return;
+        }
+
         stopListeningRef.current = stopFn;
         setIsFeedbackModeActive(true);
       } catch (error) {
+        if (feedbackRequestIdRef.current !== requestId) {
+          return;
+        }
         const errorMessage =
           error instanceof Error
             ? error.message
@@ -218,16 +234,14 @@ export default function Song() {
         setIsFeedbackModeActive(false);
       }
     }
-  }, [isFeedbackModeActive, getCurrentChord]);
+  }, [isFeedbackModeActive, getCurrentChord, cancelFeedbackMode]);
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (stopListeningRef.current) {
-        stopListeningRef.current();
-      }
+      cancelFeedbackMode();
     };
-  }, []);
+  }, [cancelFeedbackMode]);
 
   if (!song) {
     return (

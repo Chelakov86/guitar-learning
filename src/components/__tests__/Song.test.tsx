@@ -1,11 +1,10 @@
-import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
+import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-library/react';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { AppProvider } from '../../context/AppContext';
 import Song from '../Song';
 import { createInitialAppState } from '../../types/appState';
 import { loadAppState } from '../../services/localStorageAdapter';
-import * as contentService from '../../services/contentService';
 
 // Mock the localStorageAdapter
 vi.mock('../../services/localStorageAdapter', () => {
@@ -84,9 +83,16 @@ vi.mock('../../hooks/useAudioPlayer', () => ({
 }));
 
 // Mock pitch detection
-const mockStopListening = vi.fn();
+const { mockStopListening, mockStartListening } = vi.hoisted(() => {
+  const stop = vi.fn();
+  const start = vi.fn(() => Promise.resolve(stop));
+  return {
+    mockStopListening: stop,
+    mockStartListening: start,
+  };
+});
 vi.mock('../../services/pitchDetection', () => ({
-  startListening: vi.fn(() => Promise.resolve(mockStopListening)),
+  startListening: mockStartListening,
   frequencyToNote: vi.fn((freq: number) => {
     // Simple mock: return note based on frequency
     if (freq > 200) return 'C4';
@@ -125,11 +131,20 @@ describe('Song', () => {
       }
     });
     // Reset pitch detection mocks
+    mockStartListening.mockReset();
+    mockStartListening.mockImplementation(() => Promise.resolve(mockStopListening));
     mockStopListening.mockClear();
     mockAudioPlayer.currentTime = 0;
     mockAudioPlayer.isPlaying = false;
     
     // Reset pitch detection mock implementation is handled by vi.mock at module level
+  });
+
+  afterEach(() => {
+    // Clean up rendered components and any pending async operations
+    cleanup();
+    // Note: mockStopListening cleanup is handled by the component's useEffect cleanup
+    // We don't need to call it here as it's a mock function
   });
 
   const renderSong = (songId: string, initialState = createInitialAppState()) => {
@@ -138,7 +153,9 @@ describe('Song', () => {
     return render(
       <MemoryRouter initialEntries={[`/songs/${songId}`]}>
         <AppProvider>
-          <Song />
+          <Routes>
+            <Route path="/songs/:songId" element={<Song />} />
+          </Routes>
         </AppProvider>
       </MemoryRouter>
     );
@@ -151,18 +168,22 @@ describe('Song', () => {
     expect(screen.getByText('Oasis')).toBeInTheDocument();
     expect(screen.getByText(/Style:/i)).toBeInTheDocument();
     expect(screen.getByText(/rock/i)).toBeInTheDocument();
-    expect(screen.getByText(/Difficulty: 2\/5/i)).toBeInTheDocument();
-    expect(screen.getByText(/BPM: 87/i)).toBeInTheDocument();
+    const difficultyLabel = screen.getByText(/Difficulty:/i);
+    const difficultyValue = difficultyLabel.parentElement?.querySelector('.info-value');
+    expect(difficultyValue).toHaveTextContent('2/5');
+    const bpmLabel = screen.getByText(/BPM:/i);
+    const bpmValue = bpmLabel.parentElement?.querySelector('.info-value');
+    expect(bpmValue).toHaveTextContent('87');
   });
 
   it('displays all chords used', () => {
     renderSong('song1');
     
-    expect(screen.getByText('Em')).toBeInTheDocument();
-    expect(screen.getByText('G')).toBeInTheDocument();
-    expect(screen.getByText('D')).toBeInTheDocument();
-    expect(screen.getByText('C')).toBeInTheDocument();
-    expect(screen.getByText('Am')).toBeInTheDocument();
+    const chordsList = screen.getByText(/Chords Used/i).parentElement?.querySelector('.chords-list');
+    expect(chordsList).not.toBeNull();
+    ['Em', 'G', 'D', 'C', 'Am'].forEach((chord) => {
+      expect(within(chordsList as HTMLElement).getByText(chord)).toBeInTheDocument();
+    });
   });
 
   it('displays all song sections', () => {
@@ -175,7 +196,7 @@ describe('Song', () => {
   it('displays section chord sequences', () => {
     renderSong('song1');
     
-    expect(screen.getByText(/Chord Sequence:/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Chord Sequence:/i).length).toBeGreaterThan(0);
     // Check that chord changes are displayed
     const introSection = screen.getByText('Intro').closest('.section-card');
     expect(introSection).toBeInTheDocument();
@@ -321,30 +342,26 @@ describe('Song', () => {
     });
 
     it('starts feedback mode when button is clicked', async () => {
-      const { startListening } = await import('../../services/pitchDetection');
-      
       renderSong('song1');
       
       const feedbackButton = screen.getByRole('button', { name: /Start Feedback/i });
       fireEvent.click(feedbackButton);
       
       await waitFor(() => {
-        expect(startListening).toHaveBeenCalled();
+        expect(mockStartListening).toHaveBeenCalled();
       });
       
       expect(screen.getByRole('button', { name: /Stop Feedback/i })).toBeInTheDocument();
     });
 
     it('stops feedback mode when stop button is clicked', async () => {
-      const { startListening } = await import('../../services/pitchDetection');
-      
       renderSong('song1');
       
       const feedbackButton = screen.getByRole('button', { name: /Start Feedback/i });
       fireEvent.click(feedbackButton);
       
       await waitFor(() => {
-        expect(startListening).toHaveBeenCalled();
+        expect(mockStartListening).toHaveBeenCalled();
       });
       
       const stopButton = screen.getByRole('button', { name: /Stop Feedback/i });
@@ -356,8 +373,7 @@ describe('Song', () => {
     });
 
     it('shows error message when mic permission is denied', async () => {
-      const { startListening } = await import('../../services/pitchDetection');
-      vi.mocked(startListening).mockRejectedValueOnce(new Error('Permission denied'));
+      mockStartListening.mockRejectedValueOnce(new Error('Permission denied'));
       
       renderSong('song1');
       
@@ -365,13 +381,11 @@ describe('Song', () => {
       fireEvent.click(feedbackButton);
       
       await waitFor(() => {
-        expect(screen.getByText(/Failed to access microphone/i)).toBeInTheDocument();
+        expect(screen.getByText(/Permission denied/i)).toBeInTheDocument();
       });
     });
 
     it('shows current chord when feedback is active and audio is playing', async () => {
-      const { startListening } = await import('../../services/pitchDetection');
-      
       // Set current time to be within a section
       mockAudioPlayer.currentTime = 1; // Within intro section (0-16)
       
@@ -381,7 +395,7 @@ describe('Song', () => {
       fireEvent.click(feedbackButton);
       
       await waitFor(() => {
-        expect(startListening).toHaveBeenCalled();
+        expect(mockStartListening).toHaveBeenCalled();
       });
       
       // Should show current chord (Em is first chord in intro at time 0)
@@ -391,8 +405,6 @@ describe('Song', () => {
     });
 
     it('shows waiting message when no chord is available', async () => {
-      const { startListening } = await import('../../services/pitchDetection');
-      
       // Set current time outside any section
       mockAudioPlayer.currentTime = 100;
       
@@ -402,11 +414,40 @@ describe('Song', () => {
       fireEvent.click(feedbackButton);
       
       await waitFor(() => {
-        expect(startListening).toHaveBeenCalled();
+        expect(mockStartListening).toHaveBeenCalled();
       });
       
       await waitFor(() => {
         expect(screen.getByText(/Waiting for chord sequence/i)).toBeInTheDocument();
+      });
+    });
+
+    it('cleans up pending feedback start when component unmounts before start resolves', async () => {
+      let resolveStart: ((stopFn: () => void) => void) | undefined;
+      const pendingStop = vi.fn();
+
+      mockStartListening.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveStart = (stopFn: () => void) => resolve(stopFn);
+          })
+      );
+
+      const { unmount } = renderSong('song1');
+
+      const feedbackButton = screen.getByRole('button', { name: /Start Feedback/i });
+      fireEvent.click(feedbackButton);
+
+      await waitFor(() => {
+        expect(mockStartListening).toHaveBeenCalled();
+      });
+
+      unmount();
+
+      resolveStart?.(pendingStop);
+
+      await waitFor(() => {
+        expect(pendingStop).toHaveBeenCalled();
       });
     });
   });
