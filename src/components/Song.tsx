@@ -30,7 +30,7 @@ export default function Song() {
   const [isFeedbackModeActive, setIsFeedbackModeActive] = useState(false);
   const [micPermissionError, setMicPermissionError] = useState<string | null>(null);
   const [currentChord, setCurrentChord] = useState<string | null>(null);
-  const initialStringStates: StringState[] = ['muted', 'muted', 'muted', 'muted', 'muted', 'muted'];
+  const initialStringStates = useMemo<StringState[]>(() => ['muted', 'muted', 'muted', 'muted', 'muted', 'muted'], []);
   const [stringStates, setStringStates] = useState<StringState[]>(initialStringStates);
   const [accuracy, setAccuracy] = useState<number>(0);
   const stopListeningRef = useRef<(() => void) | null>(null);
@@ -234,7 +234,7 @@ export default function Song() {
         setIsFeedbackModeActive(false);
       }
     }
-  }, [isFeedbackModeActive, getCurrentChord, cancelFeedbackMode]);
+  }, [isFeedbackModeActive, getCurrentChord, cancelFeedbackMode, initialStringStates]);
 
   // Cleanup on unmount
   useEffect(() => {
