@@ -239,9 +239,15 @@ export default function Song() {
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      cancelFeedbackMode();
+      // Cleanup: stop listening when component unmounts
+      // Increment request ID so any pending startListening promises will detect unmount
+      feedbackRequestIdRef.current += 1;
+      if (stopListeningRef.current) {
+        stopListeningRef.current();
+        stopListeningRef.current = null;
+      }
     };
-  }, [cancelFeedbackMode]);
+  }, []);
 
   if (!song) {
     return (

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { startListening } from '../services/pitchDetection';
 import { getNearestNote, getTuningState, frequencyToCents } from '../services/tunerUtils';
 import type { TunerMode, TuningType, TuningState } from '../types/tuner';
@@ -16,7 +16,7 @@ export default function Tuner() {
   );
   const [isListening, setIsListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [stopListening, setStopListening] = useState<(() => void) | null>(null);
+  const stopListeningRef = useRef<(() => void) | null>(null);
 
   const handleStartListening = useCallback(async () => {
     try {
@@ -81,7 +81,7 @@ export default function Tuner() {
         }
       });
 
-      setStopListening(() => stop);
+      stopListeningRef.current = stop;
     } catch (err) {
       setIsListening(false);
       if (err instanceof Error) {
@@ -99,22 +99,26 @@ export default function Tuner() {
   }, [mode, selectedTuning]);
 
   const handleStopListening = useCallback(() => {
-    if (stopListening) {
-      stopListening();
-      setStopListening(null);
+    if (stopListeningRef.current) {
+      stopListeningRef.current();
+      stopListeningRef.current = null;
     }
     setIsListening(false);
     setCurrentFrequency(null);
     setCurrentNote(null);
     setCentsDeviation(null);
     setStringStates(Array(6).fill('no_signal'));
-  }, [stopListening]);
+  }, []);
 
   // Auto-start listening on mount
   useEffect(() => {
     handleStartListening();
     return () => {
-      handleStopListening();
+      // Cleanup: stop listening when component unmounts
+      if (stopListeningRef.current) {
+        stopListeningRef.current();
+        stopListeningRef.current = null;
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
