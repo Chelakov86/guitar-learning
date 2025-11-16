@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { startListening } from '../services/pitchDetection';
 import { getNearestNote, getTuningState, frequencyToCents } from '../services/tunerUtils';
 import type { TunerMode, TuningType, TuningState } from '../types/tuner';
@@ -6,6 +7,7 @@ import { TUNINGS } from '../types/tuner';
 import './Tuner.css';
 
 export default function Tuner() {
+  const location = useLocation();
   const [mode, setMode] = useState<TunerMode>('chromatic');
   const [selectedTuning, setSelectedTuning] = useState<TuningType>('standardE');
   const [currentFrequency, setCurrentFrequency] = useState<number | null>(null);
@@ -17,13 +19,25 @@ export default function Tuner() {
   const [isListening, setIsListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const stopListeningRef = useRef<(() => void) | null>(null);
+  const isMountedRef = useRef(true);
+  const currentPathRef = useRef(location.pathname);
+  const listeningSessionIdRef = useRef(0);
 
   const handleStartListening = useCallback(async () => {
     try {
       setError(null);
       setIsListening(true);
+      const sessionId = ++listeningSessionIdRef.current;
 
       const stop = await startListening((frequencies) => {
+        // Don't process if component is unmounted, session cancelled, or navigated away
+        if (
+          !isMountedRef.current ||
+          currentPathRef.current !== '/tuner' ||
+          sessionId !== listeningSessionIdRef.current
+        ) {
+          return;
+        }
         if (frequencies.length === 0 || frequencies[0] <= 0) {
           // No signal detected
           setCurrentFrequency(null);
@@ -81,8 +95,19 @@ export default function Tuner() {
         }
       });
 
-      stopListeningRef.current = stop;
+      // Only set the ref if component is still mounted and session is current
+      if (isMountedRef.current && sessionId === listeningSessionIdRef.current) {
+        stopListeningRef.current = stop;
+      } else {
+        // Component unmounted or session invalid while starting, stop immediately
+        stop();
+      }
     } catch (err) {
+      // Only update state if component is still mounted
+      if (!isMountedRef.current) {
+        return;
+      }
+      listeningSessionIdRef.current += 1; // invalidate session
       setIsListening(false);
       if (err instanceof Error) {
         if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
@@ -110,18 +135,54 @@ export default function Tuner() {
     setStringStates(Array(6).fill('no_signal'));
   }, []);
 
+  // Cleanup function - idempotent, can be called multiple times safely
+  const cleanup = useCallback(() => {
+    if (!isMountedRef.current && !stopListeningRef.current) {
+      // Already cleaned up
+      return;
+    }
+    isMountedRef.current = false;
+    listeningSessionIdRef.current += 1;
+    if (stopListeningRef.current) {
+      const stopFn = stopListeningRef.current;
+      stopListeningRef.current = null;
+      // Call stop function synchronously - this stops the microphone stream
+      try {
+        stopFn();
+      } catch (error) {
+        // Ignore errors during cleanup
+        console.warn('Error stopping microphone:', error);
+      }
+    }
+    setIsListening(false);
+  }, []);
+
   // Auto-start listening on mount
   useEffect(() => {
+    isMountedRef.current = true;
     handleStartListening();
     return () => {
-      // Cleanup: stop listening when component unmounts
-      if (stopListeningRef.current) {
-        stopListeningRef.current();
-        stopListeningRef.current = null;
-      }
+      cleanup();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Track current pathname and cleanup when route changes
+  useEffect(() => {
+    const previousPath = currentPathRef.current;
+    currentPathRef.current = location.pathname;
+    
+    // If we navigated away from /tuner, cleanup immediately
+    // (but not on initial mount when previousPath === currentPath)
+    if (previousPath === '/tuner' && location.pathname !== '/tuner') {
+      cleanup();
+    }
+    
+    return () => {
+      // Cleanup on unmount
+      cleanup();
+    };
+  }, [location.pathname, cleanup]);
 
   // Restart listening when mode or tuning changes
   useEffect(() => {

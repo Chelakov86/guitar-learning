@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeEach, vi, afterEach } from 'vitest';
 import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import Tuner from '../Tuner';
 import { TUNINGS } from '../../types/tuner';
 
@@ -267,6 +267,76 @@ describe('Tuner', () => {
 
     expect(screen.getByText(/No signal detected/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Tuning:/i)).not.toBeInTheDocument();
+  });
+
+  it('stops microphone when component unmounts (navigating away)', async () => {
+    const { startListening } = await import('../../services/pitchDetection');
+    
+    // Render with routes to simulate navigation
+    const Dashboard = () => <div>Dashboard</div>;
+    const NavigateButton = () => {
+      const navigate = useNavigate();
+      return <button onClick={() => navigate('/')}>Go to Dashboard</button>;
+    };
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/tuner']}>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/tuner" element={<Tuner />} />
+        </Routes>
+        <NavigateButton />
+      </MemoryRouter>
+    );
+
+    // Wait for startListening to be called
+    await waitFor(() => {
+      expect(startListening).toHaveBeenCalled();
+    });
+
+    // Unmount the component (simulating navigation away)
+    unmount();
+
+    // Wait a bit for cleanup to run
+    await waitFor(() => {
+      expect(mockStopListening).toHaveBeenCalled();
+    }, { timeout: 1000 });
+  });
+
+  it('stops microphone when navigating to different route', async () => {
+    const { startListening } = await import('../../services/pitchDetection');
+    
+    const Dashboard = () => <div>Dashboard</div>;
+    const NavigateButton = () => {
+      const navigate = useNavigate();
+      return <button onClick={() => navigate('/')}>Go to Dashboard</button>;
+    };
+
+    render(
+      <MemoryRouter initialEntries={['/tuner']}>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/tuner" element={<Tuner />} />
+        </Routes>
+        <NavigateButton />
+      </MemoryRouter>
+    );
+
+    // Wait for startListening to be called
+    await waitFor(() => {
+      expect(startListening).toHaveBeenCalled();
+    });
+
+    // Navigate away by clicking the button
+    const navigateButton = screen.getByRole('button', { name: /Go to Dashboard/i });
+    await act(async () => {
+      await userEvent.click(navigateButton);
+    });
+
+    // Wait for cleanup to run after navigation
+    await waitFor(() => {
+      expect(mockStopListening).toHaveBeenCalled();
+    }, { timeout: 1000 });
   });
 });
 

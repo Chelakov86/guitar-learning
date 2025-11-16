@@ -36,6 +36,7 @@ export default function Song() {
   const stopListeningRef = useRef<(() => void) | null>(null);
   const feedbackRequestIdRef = useRef(0);
   const accuracyHistoryRef = useRef<number[]>([]);
+  const isMountedRef = useRef(true);
 
   const cancelFeedbackMode = useCallback(() => {
     feedbackRequestIdRef.current += 1;
@@ -186,6 +187,10 @@ export default function Song() {
       const requestId = feedbackRequestIdRef.current;
       try {
         const stopFn = await startListening((frequencies: number[]) => {
+          // Don't process if component is unmounted or request was cancelled
+          if (!isMountedRef.current || feedbackRequestIdRef.current !== requestId) {
+            return;
+          }
           // Convert frequencies to note names
           const detectedNotes = frequencies
             .map((freq) => frequencyToNote(freq))
@@ -215,7 +220,7 @@ export default function Song() {
           }
         });
 
-        if (feedbackRequestIdRef.current !== requestId) {
+        if (feedbackRequestIdRef.current !== requestId || !isMountedRef.current) {
           stopFn();
           return;
         }
@@ -223,7 +228,7 @@ export default function Song() {
         stopListeningRef.current = stopFn;
         setIsFeedbackModeActive(true);
       } catch (error) {
-        if (feedbackRequestIdRef.current !== requestId) {
+        if (feedbackRequestIdRef.current !== requestId || !isMountedRef.current) {
           return;
         }
         const errorMessage =
@@ -238,7 +243,10 @@ export default function Song() {
 
   // Cleanup on unmount
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      // Mark as unmounted
+      isMountedRef.current = false;
       // Cleanup: stop listening when component unmounts
       // Increment request ID so any pending startListening promises will detect unmount
       feedbackRequestIdRef.current += 1;
