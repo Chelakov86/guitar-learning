@@ -1091,57 +1091,7 @@ OUTPUT
 ### Prompt 9: Tuner (FR-10)
 
 ```text
-You now have:
-- Mic input and a basic pitch detection service from the feedback mode.
-
-GOAL
-Implement a standalone Tuner (FR-10) with Chromatic and Guided modes, including all required tunings from spec.md.
-
-TASKS
-
-1. Tuner Modes & Types
-   - Create a TunerMode type:
-     - 'chromatic' | 'guided'
-   - Define tunings:
-     - Standard E:  E2 A2 D3 G3 B3 E4
-     - Drop D:      D2 A2 D3 G3 B3 E4
-     - Standard D:  D2 G2 C3 F3 A3 D4
-     - Drop C:      C2 G2 C3 F3 A3 D4
-     - Standard Eb: Eb2 Ab2 Db3 Gb3 Bb3 Eb4
-     - Open G:      D2 G2 D3 G3 B3 D4
-     - Open D:      D2 A2 D3 F#3 A3 D4
-
-2. Tuner UI
-   - Route: /tuner.
-   - Layout:
-     - Tabs or toggle between "Chromatic" and "Guided".
-     - For Chromatic:
-       - Show detected pitch and nearest note.
-       - Show deviation (e.g. cents or a simple "too low / in tune / too high" indicator).
-     - For Guided:
-       - Dropdown to select tuning from the list above.
-       - Show 6 strings; for each:
-         - Target note name
-         - Visual indicator: “too low”, “in tune”, “too high”.
-
-3. Integration with pitchDetection
-   - Reuse pitchDetection startListening.
-   - For each audio frame:
-     - Determine current note and frequency.
-     - For Chromatic: map to nearest note and update UI.
-     - For Guided: show per-string state based on comparison to target frequency.
-
-4. Tests / Acceptance
-   - Unit tests for note frequency mapping and guided tuning logic.
-   - Component tests:
-     - All tunings listed above are selectable.
-     - Switching between Chromatic and Guided changes UI.
-   - UX:
-     - If mic access is denied, show a clear error and a retry button.
-
-OUTPUT
-- A Tuner implementing FR-10 with chromatic and guided modes and all specified tunings.
-```
+^```
 
 ---
 

@@ -514,45 +514,60 @@ Legend:
 
 ---
 
-## Phase 9 – Tuner (FR-10)
+## Phase 9 – Tuner (FR-10) ✅ COMPLETE
+
+**Status:** All Phase 9 tasks completed. Tuner is fully implemented with Chromatic and Guided modes, all 7 tuning presets, pitch detection integration, error handling, and comprehensive tests.
 
 ### 9.1 Tuner Types & Tunings
 
-- [ ] Create `TunerMode` type: `'chromatic' | 'guided'`.
-- [ ] Define tuning presets:
-  - [ ] Standard E.
-  - [ ] Drop D.
-  - [ ] Standard D.
-  - [ ] Drop C.
-  - [ ] Standard Eb.
-  - [ ] Open G.
-  - [ ] Open D.
+- [x] Create `TunerMode` type: `'chromatic' | 'guided'`.
+- [x] Define tuning presets:
+  - [x] Standard E.
+  - [x] Drop D.
+  - [x] Standard D.
+  - [x] Drop C.
+  - [x] Standard Eb.
+  - [x] Open G.
+  - [x] Open D.
 
 ### 9.2 Tuner UI
 
-- [ ] Implement `TunerPage` at `/tuner`:
-  - [ ] Toggle between Chromatic and Guided mode.
-  - [ ] Chromatic mode:
-    - [ ] Show detected pitch & nearest note.
-    - [ ] Show deviation (too low / in tune / too high).
-  - [ ] Guided mode:
-    - [ ] Dropdown for tuning preset.
-    - [ ] Per-string target notes.
-    - [ ] Indicator per string: “too low”, “in tune”, “too high”.
+- [x] Implement `TunerPage` at `/tuner`:
+  - [x] Toggle between Chromatic and Guided mode.
+  - [x] Chromatic mode:
+    - [x] Show detected pitch & nearest note.
+    - [x] Show deviation (too low / in tune / too high) with cents display.
+    - [x] Show current frequency in Hz.
+  - [x] Guided mode:
+    - [x] Dropdown for tuning preset.
+    - [x] Per-string target notes (6 strings, thickest to thinnest).
+    - [x] Indicator per string: "too low", "in tune", "too high".
+    - [x] Visual indicators with color coding and arrows.
+    - [x] Shows cents deviation and frequency for active string.
 
 ### 9.3 Integration with pitchDetection
 
-- [ ] Reuse `startListening`.
-- [ ] Map detected pitch to note.
-- [ ] Compute difference to target per string in Guided mode.
+- [x] Reuse `startListening`.
+- [x] Map detected pitch to note (using `frequencyToNote` and `getNearestNote`).
+- [x] Compute difference to target per string in Guided mode (using `getTuningState` and `frequencyToCents`).
+- [x] Auto-start listening on component mount.
+- [x] Proper cleanup of audio resources on unmount.
 
 ### 9.4 Tests
 
-- [ ] Unit tests for mapping note frequency and tuning logic.
-- [ ] Component tests:
-  - [ ] All tuning presets available.
-  - [ ] Mode toggle changes UI.
-  - [ ] Mic-denied path shows error with retry option.
+- [x] Unit tests for mapping note frequency and tuning logic (23 tests in `tunerUtils.test.ts`):
+  - [x] `noteToFrequency` conversions.
+  - [x] `frequencyToCents` calculations.
+  - [x] `getNearestNote` accuracy.
+  - [x] `getTuningState` with various frequency deviations.
+- [x] Component tests (15 tests in `Tuner.test.tsx`):
+  - [x] All tuning presets available in dropdown.
+  - [x] Mode toggle changes UI correctly.
+  - [x] Mic-denied path shows error with retry option.
+  - [x] Chromatic mode displays note and deviation.
+  - [x] Guided mode shows all 6 strings with correct target notes.
+  - [x] Tuning selection updates string targets.
+  - [x] Error handling for various mic access scenarios.
 
 ---
 
