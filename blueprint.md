@@ -1091,7 +1091,92 @@ OUTPUT
 ### Prompt 9: Tuner (FR-10)
 
 ```text
-^```
+You now have:
+- Pitch detection service from mic feedback mode (FR-6).
+- Web Audio API usage via AudioPlayer and pitchDetection.
+- SettingsState with leftHandedMode (not yet applied to tuner).
+- AppContext and routing set up.
+
+GOAL
+Implement an integrated guitar tuner (FR-10) with chromatic and guided modes, supporting multiple tunings and per-string feedback.
+
+TASKS
+
+1. Tuner Types & Utilities
+   - Create src/types/tuner.ts with:
+     - TuningPreset type with:
+       - id: string
+       - name: string (e.g., "Standard E", "Drop D")
+       - strings: string[] (note names from low to high, e.g., ["E2", "A2", "D3", "G3", "B3", "E4"])
+     - TunerMode: 'chromatic' | 'guided'
+     - TuningState: 'too_low' | 'in_tune' | 'too_high'
+   - Define tuning presets:
+     - Standard E: ["E2", "A2", "D3", "G3", "B3", "E4"]
+     - Drop D: ["D2", "A2", "D3", "G3", "B3", "E4"]
+     - Standard D: ["D2", "G2", "C3", "F3", "A3", "D4"]
+     - Drop C: ["C2", "G2", "C3", "F3", "A3", "D4"]
+     - Standard Eb: ["Eb2", "Ab2", "Db3", "Gb3", "Bb3", "Eb4"]
+     - Open G: ["D2", "G2", "D3", "G3", "B3", "D4"]
+     - Open D: ["D2", "A2", "D3", "F#3", "A3", "D4"]
+
+2. Tuner Service
+   - Extend or create src/services/tunerUtils.ts with:
+     - getNoteFromFrequency(frequency: number): { note: string; octave: number; cents: number }
+       - Maps frequency to nearest note and calculates deviation in cents.
+     - getTuningState(expectedNote: string, detectedNote: string, cents: number): TuningState
+       - Determines if detected note is too low, in tune (±5 cents tolerance), or too high.
+     - getTargetFrequency(note: string): number
+       - Returns the target frequency for a given note (e.g., A4 = 440 Hz).
+
+3. TunerPage UI
+   - Route: /tuner.
+   - Mode Selection:
+     - Toggle or buttons to switch between "Chromatic" and "Guided" modes.
+   - Chromatic Mode:
+     - Display detected note name (e.g., "A", "Bb", "C#") and octave.
+     - Show deviation in cents (e.g., "+15 cents" or "-8 cents").
+     - Visual indicator (needle or bar) showing how far from in-tune.
+   - Guided Mode:
+     - Dropdown to select tuning preset (all 7 tunings from FR-10).
+     - Display all 6 strings with:
+       - String number/name (e.g., "6th (E)").
+       - Target note.
+       - Current detected note (if any).
+       - Per-string feedback:
+         - Visual indicator (color or icon): red for too low, green for in tune, red for too high.
+         - Text label: "Too Low", "In Tune", "Too High".
+     - Optionally highlight the currently detected string (the one closest to the target frequency).
+
+4. Pitch Detection Integration
+   - Reuse pitchDetection service from mic feedback mode:
+     - When tuner is active, start listening to microphone.
+     - In chromatic mode: show the most prominent detected note.
+     - In guided mode: match detected frequency to the closest string in the selected tuning.
+   - Handle mic permission:
+     - If denied, show clear error message and instructions.
+     - Provide a button to retry permission request.
+
+5. Left-Handed Mode Integration
+   - When SettingsState.leftHandedMode is true:
+     - Reverse the string order in guided mode (show strings from high to low, or mirror the visual layout).
+     - Ensure chord diagrams and visual indicators are consistent with left-handed view.
+
+6. Tests / Acceptance
+   - Unit tests for tunerUtils:
+     - getNoteFromFrequency() correctly maps frequencies to notes.
+     - getTuningState() correctly determines tuning state based on cents deviation.
+     - getTargetFrequency() returns correct frequencies for standard notes.
+   - Component tests:
+     - Mode switching between chromatic and guided works.
+     - All 7 tuning presets are selectable in guided mode.
+     - Per-string feedback correctly shows "too low", "in tune", "too high" states.
+   - UX:
+     - Mic permission handling is graceful.
+     - Visual feedback is clear and accessible (not relying solely on color).
+
+OUTPUT
+- A Tuner implementing FR-10 with both chromatic and guided modes, all 7 tunings, and per-string feedback.
+```
 
 ---
 
