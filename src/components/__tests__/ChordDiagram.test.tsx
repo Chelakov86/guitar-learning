@@ -74,6 +74,30 @@ describe('ChordDiagram', () => {
     const diagram = container.querySelector('.chord-diagram.left-handed');
     expect(diagram).not.toBeInTheDocument();
   });
+
+  it('reverses string order when leftHanded is true', () => {
+    const { container } = render(
+      <ChordDiagram chordName="C" stringStates={allCorrect} leftHanded={true} />
+    );
+    const stringLabels = container.querySelectorAll('.string-label');
+    const labels = Array.from(stringLabels).map((el) => el.textContent);
+    
+    // In left-handed mode, strings should be reversed (e to E instead of E to e)
+    expect(labels[0]).toBe('e'); // First string should be high e
+    expect(labels[labels.length - 1]).toBe('E'); // Last string should be low E
+  });
+
+  it('maintains normal string order when leftHanded is false', () => {
+    const { container } = render(
+      <ChordDiagram chordName="C" stringStates={allCorrect} leftHanded={false} />
+    );
+    const stringLabels = container.querySelectorAll('.string-label');
+    const labels = Array.from(stringLabels).map((el) => el.textContent);
+    
+    // In normal mode, strings should be E to e (low to high)
+    expect(labels[0]).toBe('E'); // First string should be low E
+    expect(labels[labels.length - 1]).toBe('e'); // Last string should be high e
+  });
 });
 
 

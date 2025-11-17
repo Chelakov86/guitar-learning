@@ -2,8 +2,20 @@ import { describe, expect, it, beforeEach, vi, afterEach } from 'vitest';
 import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom';
+import { AppProvider } from '../../context/AppContext';
 import Tuner from '../Tuner';
 import { TUNINGS } from '../../types/tuner';
+import { createInitialAppState } from '../../types/appState';
+import { loadAppState } from '../../services/localStorageAdapter';
+
+// Mock the localStorageAdapter
+vi.mock('../../services/localStorageAdapter', () => {
+  return {
+    loadAppState: vi.fn(() => createInitialAppState()),
+    saveAppState: vi.fn(),
+    clearAppState: vi.fn(),
+  };
+});
 
 // Mock the pitchDetection service
 const mockStopListening = vi.fn();
@@ -40,12 +52,15 @@ describe('Tuner', () => {
     }
   });
 
-  const renderTuner = async () => {
+  const renderTuner = async (initialState = createInitialAppState()) => {
+    vi.mocked(loadAppState).mockReturnValueOnce(initialState);
     let result: ReturnType<typeof render>;
     await act(async () => {
       result = render(
         <MemoryRouter>
-          <Tuner />
+          <AppProvider>
+            <Tuner />
+          </AppProvider>
         </MemoryRouter>
       );
     });
@@ -153,10 +168,14 @@ describe('Tuner', () => {
     error.name = 'NotAllowedError';
     vi.mocked(startListening).mockRejectedValueOnce(error);
 
+    const initialState = createInitialAppState();
+    vi.mocked(loadAppState).mockReturnValueOnce(initialState);
     await act(async () => {
       render(
         <MemoryRouter>
-          <Tuner />
+          <AppProvider>
+            <Tuner />
+          </AppProvider>
         </MemoryRouter>
       );
     });
@@ -176,10 +195,14 @@ describe('Tuner', () => {
     error.name = 'NotFoundError';
     vi.mocked(startListening).mockRejectedValueOnce(error);
 
+    const initialState = createInitialAppState();
+    vi.mocked(loadAppState).mockReturnValueOnce(initialState);
     await act(async () => {
       render(
         <MemoryRouter>
-          <Tuner />
+          <AppProvider>
+            <Tuner />
+          </AppProvider>
         </MemoryRouter>
       );
     });
@@ -198,10 +221,14 @@ describe('Tuner', () => {
     error.name = 'NotAllowedError';
     vi.mocked(startListening).mockRejectedValueOnce(error);
 
+    const initialState = createInitialAppState();
+    vi.mocked(loadAppState).mockReturnValueOnce(initialState);
     await act(async () => {
       render(
         <MemoryRouter>
-          <Tuner />
+          <AppProvider>
+            <Tuner />
+          </AppProvider>
         </MemoryRouter>
       );
     });
@@ -279,13 +306,17 @@ describe('Tuner', () => {
       return <button onClick={() => navigate('/')}>Go to Dashboard</button>;
     };
 
+    const initialState = createInitialAppState();
+    vi.mocked(loadAppState).mockReturnValueOnce(initialState);
     const { unmount } = render(
       <MemoryRouter initialEntries={['/tuner']}>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/tuner" element={<Tuner />} />
-        </Routes>
-        <NavigateButton />
+        <AppProvider>
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/tuner" element={<Tuner />} />
+          </Routes>
+          <NavigateButton />
+        </AppProvider>
       </MemoryRouter>
     );
 
@@ -312,13 +343,17 @@ describe('Tuner', () => {
       return <button onClick={() => navigate('/')}>Go to Dashboard</button>;
     };
 
+    const initialState = createInitialAppState();
+    vi.mocked(loadAppState).mockReturnValueOnce(initialState);
     render(
       <MemoryRouter initialEntries={['/tuner']}>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/tuner" element={<Tuner />} />
-        </Routes>
-        <NavigateButton />
+        <AppProvider>
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/tuner" element={<Tuner />} />
+          </Routes>
+          <NavigateButton />
+        </AppProvider>
       </MemoryRouter>
     );
 
@@ -337,6 +372,72 @@ describe('Tuner', () => {
     await waitFor(() => {
       expect(mockStopListening).toHaveBeenCalled();
     }, { timeout: 1000 });
+  });
+
+  describe('Left-handed mode', () => {
+    it('displays strings in normal order when leftHandedMode is false', async () => {
+      const initialState = createInitialAppState();
+      initialState.settings.leftHandedMode = false;
+      const { container } = await renderTuner(initialState);
+
+      const user = userEvent.setup();
+      const guidedButton = screen.getByRole('button', { name: /Guided/i });
+      await user.click(guidedButton);
+
+      const standardE = TUNINGS.standardE;
+      
+      // In normal mode, first string should be String 6 (E), last should be String 1 (e)
+      expect(screen.getByText('String 6')).toBeInTheDocument();
+      expect(screen.getByText('String 1')).toBeInTheDocument();
+      
+      // Get string note elements specifically from the tuner-strings container
+      const stringNoteElements = container.querySelectorAll('.tuner-string-note');
+      const notes = Array.from(stringNoteElements).map(el => el.textContent);
+      
+      // Check that notes are in normal order (E, A, D, G, B, e)
+      expect(notes[0]).toBe(standardE.notes[0]); // E
+      expect(notes[notes.length - 1]).toBe(standardE.notes[standardE.notes.length - 1]); // e
+    });
+
+    it('displays strings in reversed order when leftHandedMode is true', async () => {
+      const initialState = createInitialAppState();
+      initialState.settings.leftHandedMode = true;
+      const { container } = await renderTuner(initialState);
+
+      const user = userEvent.setup();
+      const guidedButton = screen.getByRole('button', { name: /Guided/i });
+      await user.click(guidedButton);
+
+      const standardE = TUNINGS.standardE;
+      
+      // Get string note elements specifically from the tuner-strings container
+      const stringNoteElements = container.querySelectorAll('.tuner-string-note');
+      const notes = Array.from(stringNoteElements).map(el => el.textContent);
+
+      // In left-handed mode, strings should be reversed (e, B, G, D, A, E)
+      expect(notes[0]).toBe(standardE.notes[standardE.notes.length - 1]); // e (last note first)
+      expect(notes[notes.length - 1]).toBe(standardE.notes[0]); // E (first note last)
+    });
+
+    it('respects leftHandedMode setting from AppContext', async () => {
+      // This test verifies that the Tuner component reads leftHandedMode from AppContext
+      // The actual state changes are tested in the Settings component tests
+      const initialState = createInitialAppState();
+      initialState.settings.leftHandedMode = true;
+      const { container } = await renderTuner(initialState);
+
+      const user = userEvent.setup();
+      const guidedButton = screen.getByRole('button', { name: /Guided/i });
+      await user.click(guidedButton);
+
+      const standardE = TUNINGS.standardE;
+      const stringNoteElements = container.querySelectorAll('.tuner-string-note');
+      const notes = Array.from(stringNoteElements).map(el => el.textContent);
+      
+      // Verify left-handed mode is applied (reversed order)
+      expect(notes[0]).toBe(standardE.notes[standardE.notes.length - 1]); // e
+      expect(notes[notes.length - 1]).toBe(standardE.notes[0]); // E
+    });
   });
 });
 

@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { render, screen, fireEvent, waitFor, cleanup, within, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import { AppProvider } from '../../context/AppContext';
 import Song from '../Song';
 import { createInitialAppState } from '../../types/appState';
@@ -449,6 +450,51 @@ describe('Song', () => {
       await waitFor(() => {
         expect(pendingStop).toHaveBeenCalled();
       });
+    });
+
+    it('stops microphone when navigating away from song page', async () => {
+      const { startListening } = await import('../../services/pitchDetection');
+      
+      const Dashboard = () => <div>Dashboard</div>;
+      const NavigateButton = () => {
+        const navigate = useNavigate();
+        return <button onClick={() => navigate('/')}>Go to Dashboard</button>;
+      };
+
+      const initialState = createInitialAppState();
+      vi.mocked(loadAppState).mockReturnValueOnce(initialState);
+      
+      render(
+        <MemoryRouter initialEntries={['/songs/song1']}>
+          <AppProvider>
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/songs/:songId" element={<Song />} />
+            </Routes>
+            <NavigateButton />
+          </AppProvider>
+        </MemoryRouter>
+      );
+
+      // Start feedback mode
+      const feedbackButton = screen.getByRole('button', { name: /Start Feedback/i });
+      fireEvent.click(feedbackButton);
+
+      // Wait for startListening to be called
+      await waitFor(() => {
+        expect(startListening).toHaveBeenCalled();
+      });
+
+      // Navigate away by clicking the button
+      const navigateButton = screen.getByRole('button', { name: /Go to Dashboard/i });
+      await act(async () => {
+        await userEvent.click(navigateButton);
+      });
+
+      // Wait for cleanup to run after navigation
+      await waitFor(() => {
+        expect(mockStopListening).toHaveBeenCalled();
+      }, { timeout: 1000 });
     });
   });
 });

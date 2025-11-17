@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
 import { getSong } from '../services/contentService';
 import { useAudioPlayer } from '../hooks/useAudioPlayer';
@@ -11,6 +11,7 @@ import './Song.css';
 export default function Song() {
   const { songId } = useParams<{ songId: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { appState, setAppState } = useAppContext();
   const song = songId ? getSong(songId) : undefined;
 
@@ -37,6 +38,7 @@ export default function Song() {
   const feedbackRequestIdRef = useRef(0);
   const accuracyHistoryRef = useRef<number[]>([]);
   const isMountedRef = useRef(true);
+  const currentPathRef = useRef(location.pathname);
 
   const cancelFeedbackMode = useCallback(() => {
     feedbackRequestIdRef.current += 1;
@@ -241,21 +243,53 @@ export default function Song() {
     }
   }, [isFeedbackModeActive, getCurrentChord, cancelFeedbackMode, initialStringStates]);
 
-  // Cleanup on unmount
+  // Cleanup function - idempotent, can be called multiple times safely
+  const cleanupFeedbackMode = useCallback(() => {
+    if (!isMountedRef.current && !stopListeningRef.current) {
+      // Already cleaned up
+      return;
+    }
+    isMountedRef.current = false;
+    feedbackRequestIdRef.current += 1;
+    if (stopListeningRef.current) {
+      const stopFn = stopListeningRef.current;
+      stopListeningRef.current = null;
+      // Call stop function synchronously - this stops the microphone stream
+      try {
+        stopFn();
+      } catch (error) {
+        // Ignore errors during cleanup
+        console.warn('Error stopping microphone in Song component:', error);
+      }
+    }
+    setIsFeedbackModeActive(false);
+  }, []);
+
+  // Initialize and cleanup on mount/unmount
   useEffect(() => {
     isMountedRef.current = true;
+    currentPathRef.current = location.pathname;
     return () => {
-      // Mark as unmounted
-      isMountedRef.current = false;
-      // Cleanup: stop listening when component unmounts
-      // Increment request ID so any pending startListening promises will detect unmount
-      feedbackRequestIdRef.current += 1;
-      if (stopListeningRef.current) {
-        stopListeningRef.current();
-        stopListeningRef.current = null;
-      }
+      cleanupFeedbackMode();
     };
-  }, []);
+  }, [cleanupFeedbackMode]);
+
+  // Track current pathname and cleanup when route changes
+  useEffect(() => {
+    const previousPath = currentPathRef.current;
+    currentPathRef.current = location.pathname;
+    
+    // If we navigated away from the song page, cleanup immediately
+    // (but not on initial mount when previousPath === currentPath)
+    if (previousPath.startsWith('/songs/') && !location.pathname.startsWith('/songs/')) {
+      cleanupFeedbackMode();
+    }
+    
+    return () => {
+      // Cleanup on unmount
+      cleanupFeedbackMode();
+    };
+  }, [location.pathname, cleanupFeedbackMode]);
 
   if (!song) {
     return (

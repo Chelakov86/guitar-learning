@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useAppContext } from '../context/AppContext';
 import { startListening } from '../services/pitchDetection';
 import { getNearestNote, getTuningState, frequencyToCents } from '../services/tunerUtils';
 import type { TunerMode, TuningType, TuningState } from '../types/tuner';
@@ -8,6 +9,7 @@ import './Tuner.css';
 
 export default function Tuner() {
   const location = useLocation();
+  const { appState } = useAppContext();
   const [mode, setMode] = useState<TunerMode>('chromatic');
   const [selectedTuning, setSelectedTuning] = useState<TuningType>('standardE');
   const [currentFrequency, setCurrentFrequency] = useState<number | null>(null);
@@ -22,6 +24,8 @@ export default function Tuner() {
   const isMountedRef = useRef(true);
   const currentPathRef = useRef(location.pathname);
   const listeningSessionIdRef = useRef(0);
+  
+  const leftHandedMode = appState.settings.leftHandedMode;
 
   const handleStartListening = useCallback(async () => {
     try {
@@ -293,7 +297,9 @@ export default function Tuner() {
               </div>
 
               <div className="tuner-strings">
-                {tuning.notes.map((note, index) => {
+                {(leftHandedMode ? [...tuning.notes].reverse() : tuning.notes).map((note, originalIndex) => {
+                  // Calculate the original index (accounting for reverse)
+                  const index = leftHandedMode ? 5 - originalIndex : originalIndex;
                   const stringNumber = 6 - index; // 6 to 1 (thickest to thinnest)
                   const state = stringStates[index];
                   const isActive = state !== 'no_signal';
