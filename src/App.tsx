@@ -12,6 +12,7 @@ import TheoryArticle from './components/TheoryArticle';
 import Tuner from './components/Tuner';
 import Metronome from './components/Metronome';
 import Settings from './components/Settings';
+import ExploratoryTesting from './components/ExploratoryTesting';
 import './App.css';
 
 function App() {
@@ -32,6 +33,7 @@ function App() {
             <Route path="/metronome" element={<Metronome />} />
             <Route path="/settings" element={<Settings />} />
           </Routes>
+          <ExploratoryTesting />
         </OnboardingGuard>
       </AppProvider>
     </BrowserRouter>
