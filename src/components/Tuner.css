@@ -1,206 +1,176 @@
-.tuner {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 2rem;
+.tuner-page {
   text-align: center;
 }
 
-.tuner-header {
-  margin-bottom: 2rem;
+.tuner-page {
+  --tuner-panel: var(--color-surface);
+  --tuner-muted: var(--color-surface-muted);
+  --tuner-border: var(--color-border);
+  --tuner-accent: var(--color-accent);
+  --tuner-accent-strong: var(--color-accent-strong);
+  --tuner-success: var(--color-success);
+  --tuner-danger: var(--color-danger);
+  --tuner-text-muted: var(--color-text-muted);
 }
 
-.tuner-header h1 {
-  font-size: 2.5rem;
-  margin-bottom: 0.5rem;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-/* Error Display */
 .tuner-error {
-  background: rgba(255, 107, 107, 0.1);
-  border: 1px solid rgba(255, 107, 107, 0.3);
-  border-radius: 12px;
-  padding: 1.5rem;
-  margin-bottom: 2rem;
-  color: #ff6b6b;
-}
-
-.tuner-error p {
-  margin: 0 0 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--tuner-danger);
 }
 
 .tuner-retry-button {
-  background: #ff6b6b;
-  color: white;
-  border: none;
+  align-self: center;
   padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  font-weight: 500;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: rgba(255, 122, 122, 0.2);
+  color: var(--tuner-danger);
+  font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background var(--transition-fast);
 }
 
 .tuner-retry-button:hover {
-  background: #ff5252;
+  background: rgba(255, 122, 122, 0.3);
 }
 
-/* Mode Toggle */
+.tuner-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 .tuner-mode-toggle {
   display: flex;
-  gap: 1rem;
+  gap: var(--space-2);
   justify-content: center;
-  margin-bottom: 2rem;
+  flex-wrap: wrap;
 }
 
 .tuner-mode-button {
   padding: 0.75rem 2rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.7);
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 500;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--tuner-border);
+  background: var(--tuner-muted);
+  color: var(--tuner-text-muted);
   cursor: pointer;
-  transition: all 0.2s;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background var(--transition-fast);
 }
 
 .tuner-mode-button:hover {
-  border-color: #646cff;
-  color: rgba(255, 255, 255, 0.9);
+  border-color: var(--tuner-accent);
+  color: var(--color-text);
 }
 
 .tuner-mode-button.active {
-  background: #646cff;
-  border-color: #646cff;
-  color: white;
-}
-
-/* Chromatic Mode */
-.tuner-chromatic {
-  margin-bottom: 2rem;
+  background: linear-gradient(135deg, var(--tuner-accent), var(--tuner-accent-strong));
+  border-color: transparent;
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-sm);
 }
 
 .tuner-note-display {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 3rem 2rem;
-  min-height: 300px;
+  background: var(--tuner-muted);
+  border: 1px solid var(--tuner-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6) var(--space-4);
+  min-height: 280px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: var(--space-2);
 }
 
 .tuner-note-name {
-  font-size: 5rem;
-  font-weight: bold;
-  color: #646cff;
-  margin-bottom: 1rem;
+  font-size: clamp(3rem, 8vw, 4.5rem);
+  color: var(--tuner-accent-strong);
+  margin: 0;
   line-height: 1;
 }
 
 .tuner-frequency {
-  font-size: 1.5rem;
-  color: rgba(255, 255, 255, 0.7);
-  margin-bottom: 1rem;
+  font-size: 1.4rem;
+  color: var(--tuner-text-muted);
 }
 
 .tuner-deviation {
-  font-size: 1.25rem;
-  font-weight: 500;
-  margin-bottom: 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 600;
 }
 
 .tuner-deviation.in-tune {
-  color: #4caf50;
+  color: var(--tuner-success);
 }
 
 .tuner-deviation.too-low,
-.tuner-deviation.too-high {
-  color: #ff6b6b;
-}
-
+.tuner-deviation.too-high,
 .tuner-arrow {
-  font-size: 2rem;
-  color: #ff6b6b;
+  color: var(--tuner-danger);
 }
 
 .tuner-no-signal {
-  font-size: 1.5rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--tuner-text-muted);
   font-style: italic;
 }
 
-/* Guided Mode */
-.tuner-guided {
-  margin-bottom: 2rem;
-}
-
 .tuner-tuning-selector {
-  margin-bottom: 2rem;
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
 .tuner-tuning-selector label {
-  font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.9);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .tuner-select {
-  padding: 0.75rem 1rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 1rem;
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-
-.tuner-select:hover {
-  border-color: #646cff;
-}
-
-.tuner-select:focus {
-  outline: none;
-  border-color: #646cff;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--tuner-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-text);
 }
 
 .tuner-strings {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-2);
 }
 
 .tuner-string {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 1.5rem;
+  background: var(--tuner-muted);
+  border: 1px solid var(--tuner-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
   display: grid;
   grid-template-columns: auto 1fr auto;
+  gap: var(--space-2);
   align-items: center;
-  gap: 1.5rem;
-  transition: all 0.2s;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    opacity var(--transition-fast);
 }
 
 .tuner-string.active {
-  border-color: #646cff;
-  box-shadow: 0 0 0 2px rgba(100, 108, 255, 0.2);
+  border-color: var(--tuner-accent);
+  box-shadow: 0 0 0 2px rgba(70, 182, 255, 0.2);
 }
 
 .tuner-string.in_tune {
-  border-left: 4px solid #4caf50;
+  border-left: 4px solid var(--tuner-success);
 }
 
 .tuner-string.too_low,
 .tuner-string.too_high {
-  border-left: 4px solid #ff6b6b;
+  border-left: 4px solid var(--tuner-danger);
 }
 
 .tuner-string.no_signal {
@@ -208,210 +178,104 @@
 }
 
 .tuner-string-number {
-  font-size: 1.1rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.9);
-  min-width: 80px;
+  color: var(--color-text);
+  min-width: 70px;
   text-align: left;
 }
 
 .tuner-string-note {
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: #646cff;
+  font-size: 1.4rem;
+  color: var(--tuner-accent-strong);
   text-align: left;
 }
 
 .tuner-string-indicator {
-  font-size: 2rem;
-  font-weight: bold;
+  font-size: 1.8rem;
   min-width: 40px;
-  text-align: center;
 }
 
 .tuner-string.in_tune .tuner-string-indicator {
-  color: #4caf50;
+  color: var(--tuner-success);
 }
 
 .tuner-string.too_low .tuner-string-indicator,
 .tuner-string.too_high .tuner-string-indicator {
-  color: #ff6b6b;
+  color: var(--tuner-danger);
 }
 
 .tuner-string.no_signal .tuner-string-indicator {
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--tuner-text-muted);
 }
 
 .tuner-string-cents {
   grid-column: 2;
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--tuner-text-muted);
   text-align: left;
 }
 
 .tuner-string-frequency {
   grid-column: 2;
+  color: var(--tuner-text-muted);
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.5);
   text-align: left;
-  margin-top: 0.25rem;
 }
 
-/* Controls */
 .tuner-controls {
-  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
 }
 
 .tuner-start-button,
 .tuner-stop-button {
   padding: 1rem 2.5rem;
-  font-size: 1.1rem;
+  border-radius: var(--radius-pill);
+  border: none;
+  font-size: 1rem;
   font-weight: 600;
-  border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .tuner-start-button {
-  background: #4caf50;
-  color: white;
-  border: none;
-}
-
-.tuner-start-button:hover {
-  background: #45a049;
+  background: linear-gradient(135deg, var(--tuner-success), #2dd4bf);
+  color: var(--color-text-inverse);
+  box-shadow: 0 12px 25px rgba(45, 212, 191, 0.3);
 }
 
 .tuner-stop-button {
-  background: #ff6b6b;
-  color: white;
-  border: none;
+  background: linear-gradient(135deg, var(--tuner-danger), #f97316);
+  color: var(--color-text);
+  box-shadow: 0 12px 25px rgba(249, 115, 22, 0.3);
 }
 
+.tuner-start-button:hover,
 .tuner-stop-button:hover {
-  background: #ff5252;
+  transform: translateY(-2px);
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
-  .tuner {
-    padding: 1rem;
-  }
-
-  .tuner-header h1 {
-    font-size: 2rem;
-  }
-
-  .tuner-note-name {
-    font-size: 3.5rem;
-  }
-
   .tuner-note-display {
-    padding: 2rem 1rem;
-    min-height: 250px;
+    padding: var(--space-4) var(--space-3);
   }
 
   .tuner-string {
     grid-template-columns: 1fr;
-    gap: 0.75rem;
     text-align: center;
   }
 
   .tuner-string-number,
-  .tuner-string-note {
-    text-align: center;
-  }
-
+  .tuner-string-note,
   .tuner-string-cents,
   .tuner-string-frequency {
-    grid-column: 1;
     text-align: center;
+    grid-column: 1;
   }
 
   .tuner-tuning-selector {
     flex-direction: column;
-    gap: 0.5rem;
-  }
-}
-
-@media (prefers-color-scheme: light) {
-  .tuner-header h1 {
-    color: rgba(0, 0, 0, 0.9);
-  }
-
-  .tuner-error {
-    background: rgba(255, 107, 107, 0.1);
-    border-color: rgba(255, 107, 107, 0.3);
-  }
-
-  .tuner-mode-button {
-    background: rgba(0, 0, 0, 0.05);
-    border-color: rgba(0, 0, 0, 0.1);
-    color: rgba(0, 0, 0, 0.7);
-  }
-
-  .tuner-mode-button:hover {
-    border-color: #535bf2;
-    color: rgba(0, 0, 0, 0.9);
-  }
-
-  .tuner-mode-button.active {
-    background: #535bf2;
-    border-color: #535bf2;
-  }
-
-  .tuner-note-display,
-  .tuner-string {
-    background: rgba(0, 0, 0, 0.05);
-    border-color: rgba(0, 0, 0, 0.1);
-  }
-
-  .tuner-note-name {
-    color: #535bf2;
-  }
-
-  .tuner-frequency {
-    color: rgba(0, 0, 0, 0.7);
-  }
-
-  .tuner-no-signal {
-    color: rgba(0, 0, 0, 0.5);
-  }
-
-  .tuner-tuning-selector label {
-    color: rgba(0, 0, 0, 0.9);
-  }
-
-  .tuner-select {
-    background: rgba(0, 0, 0, 0.05);
-    border-color: rgba(0, 0, 0, 0.1);
-    color: rgba(0, 0, 0, 0.9);
-  }
-
-  .tuner-select:hover,
-  .tuner-select:focus {
-    border-color: #535bf2;
-  }
-
-  .tuner-string-number {
-    color: rgba(0, 0, 0, 0.9);
-  }
-
-  .tuner-string-note {
-    color: #535bf2;
-  }
-
-  .tuner-string-cents {
-    color: rgba(0, 0, 0, 0.7);
-  }
-
-  .tuner-string-frequency {
-    color: rgba(0, 0, 0, 0.5);
-  }
-
-  .tuner-string.active {
-    border-color: #535bf2;
-    box-shadow: 0 0 0 2px rgba(83, 91, 242, 0.2);
   }
 }
 

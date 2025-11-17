@@ -23,18 +23,27 @@ export default function ExploratoryTesting() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const updateState = useCallback((path: string, value: unknown) => {
-    setAppState(prev => {
-      const newState = JSON.parse(JSON.stringify(prev)) as AppState;
-      const keys = path.split('.');
-      let current: any = newState;
-      for (let i = 0; i < keys.length - 1; i++) {
-        current = current[keys[i]];
-      }
-      current[keys[keys.length - 1]] = value;
-      return newState;
-    });
-  }, [setAppState]);
+    const updateState = useCallback((path: string, value: unknown) => {
+      setAppState((prev) => {
+        const newState = JSON.parse(JSON.stringify(prev)) as AppState;
+        const keys = path.split('.');
+        type MutableRecord = Record<string, unknown>;
+        let current: MutableRecord = newState as unknown as MutableRecord;
+
+        for (let i = 0; i < keys.length - 1; i++) {
+          const key = keys[i];
+          const nextValue = current[key];
+          if (typeof nextValue !== 'object' || nextValue === null) {
+            current[key] = {};
+          }
+          current = current[key] as MutableRecord;
+        }
+
+        const finalKey = keys[keys.length - 1];
+        current[finalKey] = value;
+        return newState;
+      });
+    }, [setAppState]);
 
   const applyScenario = useCallback((scenario: () => AppState) => {
     setAppState(scenario());

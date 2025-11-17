@@ -98,14 +98,14 @@ export default function Songs() {
   }, [allSongs]);
 
   return (
-    <div className="songs-library">
-      <header className="songs-header">
+    <div className="page-shell songs-page">
+      <header className="page-header songs-header">
+        <p className="page-eyebrow">Repertoire</p>
         <h1>Song Library 🎸</h1>
-        <p className="songs-subtitle">Browse and practice your favorite songs</p>
+        <p className="page-subtitle">Browse and practice your favorite songs.</p>
       </header>
 
-      {/* Filters Section */}
-      <section className="songs-filters">
+      <section className="surface-card songs-filters">
         <div className="filter-group">
           <label className="filter-label">Difficulty</label>
           <div className="difficulty-filter">
@@ -183,12 +183,10 @@ export default function Songs() {
         </div>
       </section>
 
-      {/* Results Count */}
-      <div className="songs-results-count">
+      <div className="songs-results-count surface-card">
         Showing {filteredSongs.length} of {allSongs.length} songs
       </div>
 
-      {/* Songs Grid */}
       <section className="songs-grid">
         {filteredSongs.length === 0 ? (
           <div className="empty-state">No songs match your filters</div>

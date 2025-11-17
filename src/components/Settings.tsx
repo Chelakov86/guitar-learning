@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
 import type { MetronomeSound } from '../types/appState';
+import ThemeToggle from './ThemeToggle';
+import './ThemeToggle.css';
 import './Settings.css';
 
 export default function Settings() {
@@ -71,14 +73,16 @@ export default function Settings() {
   };
 
   return (
-    <div className="settings">
-      <header className="settings-header">
+    <div className="page-shell settings-page">
+      <header className="page-header">
+        <p className="page-eyebrow">Control Center</p>
         <h1>Settings</h1>
+        <p className="page-subtitle">Dial in the visuals, sounds, and safety nets that support your sessions.</p>
       </header>
 
       <div className="settings-content">
         {/* User Profile Section */}
-        <section className="settings-section">
+        <section className="surface-card settings-section">
           <h2 className="section-title">Profile</h2>
           <div className="settings-card">
             {userProfile ? (
@@ -103,35 +107,48 @@ export default function Settings() {
         </section>
 
         {/* Left-Handed Mode Section */}
-        <section className="settings-section">
-          <h2 className="section-title">Display</h2>
-          <div className="settings-card">
-            <div className="setting-item">
-              <div className="setting-label-group">
-                <label htmlFor="left-handed-toggle" className="setting-label">
-                  Left-Handed Mode
-                </label>
-                <p className="setting-description">
-                  Mirror chord diagrams and fretboard views horizontally for left-handed players.
-                </p>
+        <section className="surface-card settings-section">
+            <h2 className="section-title">Display</h2>
+            <div className="settings-card">
+              <div className="setting-item">
+                <div className="setting-label-group">
+                  <label htmlFor="left-handed-toggle" className="setting-label">
+                    Left-Handed Mode
+                  </label>
+                  <p className="setting-description">
+                    Mirror chord diagrams and fretboard views horizontally for left-handed players.
+                  </p>
+                </div>
+                <div className="setting-control">
+                  <label className="toggle-switch">
+                    <input
+                      id="left-handed-toggle"
+                      type="checkbox"
+                      checked={settings.leftHandedMode}
+                      onChange={(e) => handleLeftHandedToggle(e.target.checked)}
+                    />
+                    <span className="toggle-slider"></span>
+                  </label>
+                </div>
               </div>
-              <div className="setting-control">
-                <label className="toggle-switch">
-                  <input
-                    id="left-handed-toggle"
-                    type="checkbox"
-                    checked={settings.leftHandedMode}
-                    onChange={(e) => handleLeftHandedToggle(e.target.checked)}
-                  />
-                  <span className="toggle-slider"></span>
-                </label>
+
+              <div className="setting-item">
+                <div className="setting-label-group">
+                  <span className="setting-label">Theme</span>
+                  <p className="setting-description">
+                    Choose how the interface responds to light and dark environments. System matches
+                    your OS preference automatically.
+                  </p>
+                </div>
+                <div className="setting-control">
+                  <ThemeToggle variant="inline" ariaLabel="Theme preference controls" />
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
         {/* Metronome Settings Section */}
-        <section className="settings-section">
+        <section className="surface-card settings-section">
           <h2 className="section-title">Metronome</h2>
           <div className="settings-card">
             <div className="setting-item">
@@ -188,7 +205,7 @@ export default function Settings() {
         </section>
 
         {/* Path / Onboarding Section */}
-        <section className="settings-section">
+        <section className="surface-card settings-section">
           <h2 className="section-title">Learning Path</h2>
           <div className="settings-card">
             <div className="setting-item">
@@ -212,9 +229,9 @@ export default function Settings() {
         </section>
 
         {/* Reset All Progress Section */}
-        <section className="settings-section settings-section--danger">
+        <section className="surface-card settings-section settings-section--danger">
           <h2 className="section-title">Reset</h2>
-          <div className="settings-card settings-card--danger">
+          <div className="settings-card">
             <div className="setting-item">
               <div className="setting-label-group">
                 <label className="setting-label">Reset All Progress & Settings</label>

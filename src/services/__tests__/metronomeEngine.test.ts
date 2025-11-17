@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { calculateTapTempo, startMetronome, type TimeSignature } from '../metronomeEngine';
+import { calculateTapTempo, startMetronome } from '../metronomeEngine';
 
 describe('metronomeEngine', () => {
   beforeEach(() => {

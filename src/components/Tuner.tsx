@@ -205,13 +205,17 @@ export default function Tuner() {
   const tuning = TUNINGS[selectedTuning];
 
   return (
-    <div className="tuner">
-      <header className="tuner-header">
+    <div className="page-shell tuner-page">
+      <header className="page-header tuner-header">
+        <p className="page-eyebrow">Pitch Lab</p>
         <h1>Guitar Tuner</h1>
+        <p className="page-subtitle">
+          Stay in tune with chromatic or guided modes, optimized for left-handed mirroring.
+        </p>
       </header>
 
       {error && (
-        <div className="tuner-error">
+        <div className="tuner-error surface-card">
           <p>{error}</p>
           <button onClick={handleRetry} className="tuner-retry-button">
             Retry
@@ -220,7 +224,7 @@ export default function Tuner() {
       )}
 
       {!error && (
-        <>
+        <div className="surface-card tuner-panel">
           {/* Mode Toggle */}
           <div className="tuner-mode-toggle">
             <button
@@ -348,7 +352,7 @@ export default function Tuner() {
               </button>
             )}
           </div>
-        </>
+        </div>
       )}
     </div>
   );

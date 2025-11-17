@@ -1,4 +1,14 @@
 .song-page {
+  --song-surface: var(--color-surface);
+  --song-muted: var(--color-surface-muted);
+  --song-border: var(--color-border);
+  --song-text-muted: var(--color-text-muted);
+  --song-accent: var(--color-accent-strong);
+  --song-success: var(--color-success);
+  --song-danger: var(--color-danger);
+}
+
+.song-page {
   max-width: 1000px;
   margin: 0 auto;
   padding: 2rem;
@@ -9,11 +19,11 @@
 }
 
 .back-button {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--song-muted);
+  border: 1px solid var(--song-border);
   border-radius: 8px;
   padding: 0.5rem 1rem;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--song-text-muted);
   cursor: pointer;
   font-size: 0.9rem;
   transition: all 0.2s;
@@ -21,8 +31,8 @@
 }
 
 .back-button:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--song-border);
+  border-color: var(--song-border);
 }
 
 .song-title-section {
@@ -36,14 +46,14 @@
 
 .song-artist {
   font-size: 1.2rem;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--song-text-muted);
   font-style: italic;
 }
 
 /* Song Info */
 .song-info {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--song-muted);
+  border: 1px solid var(--song-border);
   border-radius: 12px;
   padding: 1.5rem;
   margin-bottom: 2rem;
@@ -64,7 +74,7 @@
 
 .info-label {
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--song-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -72,17 +82,17 @@
 .info-value {
   font-size: 1.1rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-text);
 }
 
 .info-value.mastered {
-  color: #4caf50;
+  color: var(--song-success);
 }
 
 .chords-section h3 {
   font-size: 1.1rem;
   margin-bottom: 0.75rem;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-text);
 }
 
 .chords-list {
@@ -93,8 +103,8 @@
 
 .chord-badge {
   padding: 0.5rem 1rem;
-  background: rgba(100, 108, 255, 0.2);
-  color: #646cff;
+  background: rgba(70, 182, 255, 0.25);
+  color: var(--song-accent);
   border-radius: 8px;
   font-size: 0.9rem;
   font-weight: 600;
@@ -102,8 +112,8 @@
 
 /* Audio Player Section */
 .audio-player-section {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--song-muted);
+  border: 1px solid var(--song-border);
   border-radius: 12px;
   padding: 1.5rem;
   margin-bottom: 2rem;
@@ -124,7 +134,7 @@
 
 .play-pause-button {
   padding: 0.75rem 1.5rem;
-  background: #646cff;
+  background: var(--song-accent);
   border: none;
   border-radius: 8px;
   color: white;
@@ -135,9 +145,9 @@
 }
 
 .play-pause-button:hover:not(:disabled) {
-  background: #535bf2;
+  background: var(--song-accent);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(100, 108, 255, 0.4);
+  box-shadow: 0 4px 12px rgba(70, 182, 255, 0.35);
 }
 
 .play-pause-button:disabled {
@@ -149,7 +159,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--song-text-muted);
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
 }
@@ -163,7 +173,7 @@
   width: 100%;
   height: 8px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--song-border);
   outline: none;
   cursor: pointer;
 }
@@ -173,7 +183,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #646cff;
+  background: var(--song-accent);
   cursor: pointer;
 }
 
@@ -181,7 +191,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #646cff;
+  background: var(--song-accent);
   cursor: pointer;
   border: none;
 }
@@ -194,7 +204,7 @@
 .tempo-presets h3 {
   font-size: 1.1rem;
   margin-bottom: 1rem;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-text);
 }
 
 .preset-buttons {
@@ -205,23 +215,23 @@
 
 .preset-button {
   padding: 0.75rem 1.5rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--song-muted);
+  border: 1px solid var(--song-border);
   border-radius: 8px;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--song-text-muted);
   font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .preset-button:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--song-border);
   border-color: rgba(255, 255, 255, 0.3);
 }
 
 .preset-button.active {
-  background: #646cff;
-  border-color: #646cff;
+  background: var(--song-accent);
+  border-color: var(--song-accent);
   color: white;
 }
 
@@ -233,7 +243,7 @@
 .audio-mix h3 {
   font-size: 1.1rem;
   margin-bottom: 1rem;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-text);
 }
 
 .mix-controls {
@@ -247,7 +257,7 @@
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--song-text-muted);
 }
 
 .mix-control input[type="checkbox"] {
@@ -259,10 +269,10 @@
 .audio-error {
   margin-top: 1rem;
   padding: 1rem;
-  background: rgba(255, 107, 107, 0.1);
-  border: 1px solid rgba(255, 107, 107, 0.3);
+  background: rgba(255, 122, 122, 0.15);
+  border: 1px solid rgba(255, 122, 122, 0.35);
   border-radius: 8px;
-  color: #ff6b6b;
+  color: var(--song-danger);
   font-size: 0.9rem;
 }
 
@@ -283,8 +293,8 @@
 }
 
 .section-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--song-muted);
+  border: 1px solid var(--song-border);
   border-radius: 12px;
   padding: 1.5rem;
 }
@@ -301,7 +311,7 @@
 .section-header h3 {
   font-size: 1.2rem;
   margin: 0;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-text);
 }
 
 .section-actions {
@@ -313,10 +323,10 @@
 .seek-button,
 .loop-button {
   padding: 0.5rem 1rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--song-muted);
+  border: 1px solid var(--song-border);
   border-radius: 8px;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--song-text-muted);
   font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.2s;
@@ -324,18 +334,18 @@
 
 .seek-button:hover,
 .loop-button:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--song-border);
   border-color: rgba(255, 255, 255, 0.3);
 }
 
 .loop-button.active {
-  background: #646cff;
-  border-color: #646cff;
+  background: var(--song-accent);
+  border-color: var(--song-accent);
   color: white;
 }
 
 .section-time {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--song-text-muted);
   font-size: 0.9rem;
   margin-bottom: 1rem;
   font-variant-numeric: tabular-nums;
@@ -344,7 +354,7 @@
 .section-chords h4 {
   font-size: 1rem;
   margin-bottom: 0.75rem;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-text);
 }
 
 .chord-sequence {
@@ -358,28 +368,28 @@
   align-items: center;
   gap: 1rem;
   padding: 0.5rem;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--song-muted);
   border-radius: 6px;
 }
 
 .chord-time {
   font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--song-text-muted);
   font-size: 0.85rem;
   min-width: 60px;
 }
 
 .chord-name {
   font-weight: 600;
-  color: #646cff;
+  color: var(--song-accent);
   font-size: 0.9rem;
 }
 
 /* Mastery Section */
 /* Feedback Section */
 .feedback-section {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--song-muted);
+  border: 1px solid var(--song-border);
   border-radius: 12px;
   padding: 1.5rem;
   margin-bottom: 2rem;
@@ -391,7 +401,7 @@
 }
 
 .feedback-description {
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--song-text-muted);
   margin-bottom: 1.5rem;
   line-height: 1.6;
 }
@@ -403,11 +413,11 @@
 }
 
 .feedback-toggle-button {
-  background: rgba(76, 175, 80, 0.2);
-  border: 2px solid rgba(76, 175, 80, 0.5);
+  background: rgba(74, 222, 128, 0.2);
+  border: 2px solid rgba(74, 222, 128, 0.35);
   border-radius: 8px;
   padding: 0.75rem 1.5rem;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-text);
   cursor: pointer;
   font-size: 1rem;
   font-weight: 600;
@@ -416,17 +426,17 @@
 }
 
 .feedback-toggle-button:hover:not(:disabled) {
-  background: rgba(76, 175, 80, 0.3);
-  border-color: rgba(76, 175, 80, 0.7);
+  background: rgba(74, 222, 128, 0.3);
+  border-color: rgba(74, 222, 128, 0.5);
 }
 
 .feedback-toggle-button.active {
-  background: rgba(244, 67, 54, 0.2);
-  border-color: rgba(244, 67, 54, 0.5);
+  background: rgba(255, 122, 122, 0.2);
+  border-color: rgba(255, 122, 122, 0.35);
 }
 
 .feedback-toggle-button.active:hover {
-  background: rgba(244, 67, 54, 0.3);
+  background: rgba(255, 122, 122, 0.3);
   border-color: rgba(244, 67, 54, 0.7);
 }
 
@@ -437,10 +447,10 @@
 
 .feedback-error {
   background: rgba(244, 67, 54, 0.1);
-  border: 1px solid rgba(244, 67, 54, 0.3);
+  border: 1px solid rgba(255, 122, 122, 0.3);
   border-radius: 8px;
   padding: 1rem;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-text);
 }
 
 .feedback-error p {
@@ -449,7 +459,7 @@
 
 .error-hint {
   font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--song-text-muted);
   margin-top: 0.5rem;
 }
 
@@ -459,7 +469,7 @@
   gap: 1.5rem;
   align-items: center;
   padding: 1.5rem;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--song-muted);
   border-radius: 8px;
 }
 
@@ -481,7 +491,7 @@
 
 .no-chord-message {
   text-align: center;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--song-text-muted);
   padding: 2rem;
 }
 
@@ -491,7 +501,7 @@
 
 .no-chord-message .hint {
   font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--song-text-muted);
 }
 
 .mastery-section {
@@ -501,10 +511,10 @@
 
 .mastery-button {
   padding: 1rem 2rem;
-  background: rgba(76, 175, 80, 0.2);
-  border: 2px solid #4caf50;
+  background: rgba(74, 222, 128, 0.2);
+  border: 2px solid var(--song-success);
   border-radius: 8px;
-  color: #4caf50;
+  color: var(--song-success);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -512,13 +522,13 @@
 }
 
 .mastery-button:hover {
-  background: rgba(76, 175, 80, 0.3);
+  background: rgba(74, 222, 128, 0.3);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+  box-shadow: 0 4px 12px rgba(74, 222, 128, 0.3);
 }
 
 .mastery-button.mastered {
-  background: #4caf50;
+  background: var(--song-success);
   color: white;
 }
 
@@ -565,85 +575,4 @@
   }
 }
 
-@media (prefers-color-scheme: light) {
-  .back-button {
-    background: rgba(0, 0, 0, 0.05);
-    border-color: rgba(0, 0, 0, 0.1);
-    color: rgba(0, 0, 0, 0.8);
-  }
-
-  .back-button:hover {
-    background: rgba(0, 0, 0, 0.1);
-    border-color: rgba(0, 0, 0, 0.2);
-  }
-
-  .song-artist {
-    color: rgba(0, 0, 0, 0.7);
-  }
-
-  .song-info,
-  .audio-player-section,
-  .section-card {
-    background: rgba(0, 0, 0, 0.05);
-    border-color: rgba(0, 0, 0, 0.1);
-  }
-
-  .info-label {
-    color: rgba(0, 0, 0, 0.6);
-  }
-
-  .info-value {
-    color: rgba(0, 0, 0, 0.9);
-  }
-
-  .chords-section h3,
-  .audio-player-section h2,
-  .sections-section h2,
-  .section-header h3,
-  .section-chords h4 {
-    color: rgba(0, 0, 0, 0.9);
-  }
-
-  .time-display {
-    color: rgba(0, 0, 0, 0.8);
-  }
-
-  .preset-button,
-  .seek-button,
-  .loop-button {
-    background: rgba(0, 0, 0, 0.05);
-    border-color: rgba(0, 0, 0, 0.1);
-    color: rgba(0, 0, 0, 0.8);
-  }
-
-  .preset-button:hover,
-  .seek-button:hover,
-  .loop-button:hover {
-    background: rgba(0, 0, 0, 0.1);
-    border-color: rgba(0, 0, 0, 0.2);
-  }
-
-  .preset-button.active,
-  .loop-button.active {
-    background: #535bf2;
-    border-color: #535bf2;
-    color: white;
-  }
-
-  .mix-control {
-    color: rgba(0, 0, 0, 0.8);
-  }
-
-  .section-time {
-    color: rgba(0, 0, 0, 0.6);
-  }
-
-  .chord-time {
-    color: rgba(0, 0, 0, 0.6);
-  }
-
-  .chord-change {
-    background: rgba(0, 0, 0, 0.02);
-  }
-}
 

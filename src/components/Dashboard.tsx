@@ -29,14 +29,14 @@ export default function Dashboard() {
   const userName = userProfile?.name || 'Guitarist';
 
   return (
-    <div className="dashboard">
-      <header className="dashboard-header">
+    <div className="page-shell dashboard-page">
+      <header className="page-header">
+        <p className="page-eyebrow">Practice pulse</p>
         <h1>Welcome back, {userName}! 🎸</h1>
-        <p className="dashboard-subtitle">Keep practicing and improving your skills</p>
+        <p className="page-subtitle">Keep your streak alive with focused reps and quick shortcuts.</p>
       </header>
 
-      {/* Stats Section */}
-      <section className="dashboard-stats">
+      <section className="surface-card dashboard-stat-grid">
         <div className="stat-card">
           <div className="stat-value">{lessonsCompleted}</div>
           <div className="stat-label">Lessons Completed</div>
@@ -51,13 +51,15 @@ export default function Dashboard() {
         </div>
         <div className="stat-card">
           <div className="stat-value">{weeklyPracticeMinutes}</div>
-          <div className="stat-label">Weekly Practice (min)</div>
+          <div className="stat-label">Weekly Minutes</div>
         </div>
       </section>
 
-      {/* Recommended Skills */}
-      <section className="dashboard-section">
-        <h2 className="section-title">Recommended Skills</h2>
+      <section className="surface-card dashboard-section">
+        <div className="section-heading">
+          <h2>Recommended Skills</h2>
+          <p>Build momentum with the next best reps tailored to your progress.</p>
+        </div>
         {recommendedSkills.length > 0 ? (
           <div className="recommendations-row">
             {recommendedSkills.map((skill) => (
@@ -69,8 +71,8 @@ export default function Dashboard() {
                 <h3 className="card-title">{skill.name}</h3>
                 <p className="card-description">{skill.description}</p>
                 {skill.difficulty && (
-                  <div className="difficulty-badge">
-                    Difficulty: {skill.difficulty}/5
+                  <div className="chip chip--accent">
+                    Difficulty {skill.difficulty}/5
                   </div>
                 )}
               </Link>
@@ -81,9 +83,11 @@ export default function Dashboard() {
         )}
       </section>
 
-      {/* Recommended Songs */}
-      <section className="dashboard-section">
-        <h2 className="section-title">Recommended Songs</h2>
+      <section className="surface-card dashboard-section">
+        <div className="section-heading">
+          <h2>Recommended Songs</h2>
+          <p>Bring theory to life with songs that match your current pace.</p>
+        </div>
         {recommendedSongs.length > 0 ? (
           <div className="recommendations-row">
             {recommendedSongs.map((song) => (
@@ -95,8 +99,8 @@ export default function Dashboard() {
                 <h3 className="card-title">{song.title}</h3>
                 <p className="card-artist">{song.artist}</p>
                 <div className="song-meta">
-                  <span className="song-style">{song.style}</span>
-                  <span className="song-difficulty">Difficulty: {song.difficulty}/5</span>
+                  <span className="tag">{song.style}</span>
+                  <span className="chip chip--accent">Difficulty {song.difficulty}/5</span>
                 </div>
               </Link>
             ))}
@@ -106,9 +110,11 @@ export default function Dashboard() {
         )}
       </section>
 
-      {/* Quick Navigation */}
-      <section className="dashboard-section">
-        <h2 className="section-title">Quick Navigation</h2>
+      <section className="surface-card dashboard-section">
+        <div className="section-heading">
+          <h2>Quick Navigation</h2>
+          <p>Jump into the tools you reach for before each session.</p>
+        </div>
         <div className="quick-nav">
           <Link to="/path" className="nav-button">
             <span className="nav-icon">🗺️</span>

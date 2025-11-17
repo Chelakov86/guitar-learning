@@ -55,11 +55,14 @@ export interface ProgressState {
   practiceTime: PracticeTimeStats;
 }
 
+export type ThemePreference = 'system' | 'light' | 'dark';
+
 export interface SettingsState {
   leftHandedMode: boolean;
   metronomeSound: MetronomeSound;
   masterVolume: number; // 0..1
   preferredTempoIncrement: TempoIncrement;
+  themePreference: ThemePreference;
 }
 
 export interface AppState {
@@ -69,7 +72,7 @@ export interface AppState {
   settings: SettingsState;
 }
 
-export const CURRENT_APP_STATE_VERSION = 1;
+export const CURRENT_APP_STATE_VERSION = 2;
 
 export const createInitialAppState = (): AppState => ({
   version: CURRENT_APP_STATE_VERSION,
@@ -83,10 +86,11 @@ export const createInitialAppState = (): AppState => ({
       weekly: [],
     },
   },
-  settings: {
-    leftHandedMode: false,
-    metronomeSound: 'click',
-    masterVolume: 0.8,
-    preferredTempoIncrement: 1,
-  },
+    settings: {
+      leftHandedMode: false,
+      metronomeSound: 'click',
+      masterVolume: 0.8,
+      preferredTempoIncrement: 1,
+      themePreference: 'system',
+    },
 });

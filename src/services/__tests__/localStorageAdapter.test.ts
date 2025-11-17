@@ -74,12 +74,13 @@ describe('localStorageAdapter', () => {
         goals: ['play blues faster'],
         createdAt: new Date().toISOString(),
       },
-      settings: {
-        leftHandedMode: true,
-        metronomeSound: 'woodblock',
-        masterVolume: 0.6,
-        preferredTempoIncrement: 2,
-      },
+        settings: {
+          leftHandedMode: true,
+          metronomeSound: 'woodblock',
+          masterVolume: 0.6,
+          preferredTempoIncrement: 2,
+          themePreference: 'light',
+        },
     };
 
     helpers.seed(JSON.stringify(stored));
@@ -100,12 +101,13 @@ describe('localStorageAdapter', () => {
   it('saves state with the correct storage key', () => {
     const nextState: AppState = {
       ...createInitialAppState(),
-      settings: {
-        leftHandedMode: true,
-        metronomeSound: 'beep' as const,
-        masterVolume: 0.5,
-        preferredTempoIncrement: 5 as const,
-      },
+        settings: {
+          leftHandedMode: true,
+          metronomeSound: 'beep' as const,
+          masterVolume: 0.5,
+          preferredTempoIncrement: 5 as const,
+          themePreference: 'dark',
+        },
     };
 
     saveAppState(nextState);

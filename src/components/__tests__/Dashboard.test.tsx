@@ -134,7 +134,7 @@ describe('Dashboard', () => {
     expect(screen.getByText(/Lessons Completed/i)).toBeInTheDocument();
     expect(screen.getByText(/Skills Mastered/i)).toBeInTheDocument();
     expect(screen.getByText(/Songs Mastered/i)).toBeInTheDocument();
-    expect(screen.getByText(/Weekly Practice/i)).toBeInTheDocument();
+    expect(screen.getByText(/Weekly Minutes/i)).toBeInTheDocument();
     
     // Check that the stat values are displayed (using getAllByText since multiple stats might have same value)
     const statValues = screen.getAllByText('1');

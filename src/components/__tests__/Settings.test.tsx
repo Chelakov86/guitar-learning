@@ -1,12 +1,11 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AppProvider } from '../../context/AppContext';
 import Settings from '../Settings';
 import { createInitialAppState } from '../../types/appState';
 import { loadAppState, clearAppState } from '../../services/localStorageAdapter';
-import * as router from 'react-router-dom';
 
 // Mock the localStorageAdapter
 vi.mock('../../services/localStorageAdapter', () => {
@@ -131,7 +130,33 @@ describe('Settings', () => {
     expect(screen.getByText('60%')).toBeInTheDocument();
   });
 
-  it('displays Change My Path button', () => {
+    it('renders theme preference controls with System selected by default', () => {
+      renderSettings();
+      const systemButton = screen.getByRole('button', { name: /System/i });
+      const lightButton = screen.getByRole('button', { name: /Light/i });
+      const darkButton = screen.getByRole('button', { name: /Dark/i });
+
+      expect(systemButton).toHaveAttribute('aria-pressed', 'true');
+      expect(lightButton).toHaveAttribute('aria-pressed', 'false');
+      expect(darkButton).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('allows switching the theme preference', async () => {
+      const user = userEvent.setup();
+      renderSettings();
+
+      const lightButton = screen.getByRole('button', { name: /Light/i });
+      const darkButton = screen.getByRole('button', { name: /Dark/i });
+
+      await user.click(lightButton);
+      expect(lightButton).toHaveAttribute('aria-pressed', 'true');
+
+      await user.click(darkButton);
+      expect(darkButton).toHaveAttribute('aria-pressed', 'true');
+      expect(lightButton).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('displays Change My Path button', () => {
     renderSettings();
     const button = screen.getByRole('button', { name: /Change My Path/i });
     expect(button).toBeInTheDocument();

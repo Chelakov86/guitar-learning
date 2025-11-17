@@ -1,4 +1,4 @@
-import type { AppState } from '../types/appState';
+import type { AppState, ThemePreference } from '../types/appState';
 import {
   CURRENT_APP_STATE_VERSION,
   createInitialAppState,
@@ -91,21 +91,27 @@ const normalizeAppState = (state: Partial<AppState>): AppState => {
           : defaults.progress.practiceTime.weekly,
       },
     },
-    settings: {
-      leftHandedMode:
-        typeof state.settings?.leftHandedMode === 'boolean'
-          ? state.settings.leftHandedMode
-          : defaults.settings.leftHandedMode,
-      metronomeSound:
-        state.settings?.metronomeSound ?? defaults.settings.metronomeSound,
-      masterVolume:
-        typeof state.settings?.masterVolume === 'number'
-          ? state.settings.masterVolume
-          : defaults.settings.masterVolume,
-      preferredTempoIncrement:
-        state.settings?.preferredTempoIncrement ??
-        defaults.settings.preferredTempoIncrement,
-    },
+      settings: {
+        leftHandedMode:
+          typeof state.settings?.leftHandedMode === 'boolean'
+            ? state.settings.leftHandedMode
+            : defaults.settings.leftHandedMode,
+        metronomeSound:
+          state.settings?.metronomeSound ?? defaults.settings.metronomeSound,
+        masterVolume:
+          typeof state.settings?.masterVolume === 'number'
+            ? state.settings.masterVolume
+            : defaults.settings.masterVolume,
+        preferredTempoIncrement:
+          state.settings?.preferredTempoIncrement ??
+          defaults.settings.preferredTempoIncrement,
+        themePreference: ((): ThemePreference => {
+          const preference = state.settings?.themePreference;
+          return preference === 'system' || preference === 'light' || preference === 'dark'
+            ? preference
+            : defaults.settings.themePreference;
+        })(),
+      },
   };
 };
 

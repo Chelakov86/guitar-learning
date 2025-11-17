@@ -4,7 +4,7 @@ import {
   saveAppState,
   clearAppState,
 } from '../services/localStorageAdapter';
-import type { AppState } from '../types/appState';
+import type { AppState, ThemePreference } from '../types/appState';
 import { createInitialAppState } from '../types/appState';
 
 export default function StorageDemo() {
@@ -115,7 +115,23 @@ export default function StorageDemo() {
             Left-Handed Mode
           </label>
 
-          <label>
+            <label>
+              Theme Preference:
+              <select
+                value={appState.settings.themePreference}
+                onChange={(e) =>
+                  updateSettings({
+                    themePreference: e.target.value as ThemePreference,
+                  })
+                }
+              >
+                <option value="system">System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </label>
+
+            <label>
             Metronome Sound:
             <select
               value={appState.settings.metronomeSound}

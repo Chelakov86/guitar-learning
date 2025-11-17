@@ -37,23 +37,24 @@ export default function Theory() {
   const categories = Object.keys(articlesByCategory).sort();
 
   return (
-    <div className="theory-library">
-      <header className="theory-header">
+    <div className="page-shell theory-page">
+      <header className="page-header">
+        <p className="page-eyebrow">Deep dives</p>
         <h1>Theory Library 📚</h1>
-        <p className="theory-subtitle">
+        <p className="page-subtitle">
           Explore music theory concepts, chord construction, scales, and more.
         </p>
       </header>
 
       <div className="theory-content">
-        {categories.map(category => (
-          <section key={category} className="theory-category">
+        {categories.map((category) => (
+          <section key={category} className="surface-card theory-category">
             <h2 className="category-title">
               <span className="category-icon">{categoryIcons[category] || '📄'}</span>
               {categoryLabels[category] || category}
             </h2>
             <div className="articles-grid">
-              {articlesByCategory[category].map(article => (
+              {articlesByCategory[category].map((article) => (
                 <Link
                   key={article.id}
                   to={`/theory/${article.id}`}

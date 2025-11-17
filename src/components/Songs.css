@@ -1,48 +1,17 @@
-.songs-library {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem;
-}
-
-.songs-header {
-  margin-bottom: 2rem;
-  text-align: center;
-}
-
-.songs-header h1 {
-  font-size: 2.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.songs-subtitle {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 1.1rem;
-}
-
-/* Filters Section */
 .songs-filters {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 1.5rem;
-  margin-bottom: 2rem;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
 }
 
 .filter-group {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-1);
 }
 
 .filter-label {
-  font-size: 0.9rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .difficulty-filter,
@@ -54,274 +23,152 @@
 
 .difficulty-chip,
 .style-chip {
-  padding: 0.5rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.8);
+  padding: 0.45rem 1.1rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-muted);
   cursor: pointer;
-  transition: all 0.2s;
-  font-size: 0.9rem;
-}
-
-.difficulty-chip:hover,
-.style-chip:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .difficulty-chip.active,
 .style-chip.active {
-  background: #646cff;
-  border-color: #646cff;
-  color: white;
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-strong));
+  border-color: transparent;
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-sm);
 }
 
 .filter-input,
 .filter-select {
-  padding: 0.5rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 0.9rem;
-  transition: border-color 0.2s;
-}
-
-.filter-input:focus,
-.filter-select:focus {
-  outline: none;
-  border-color: #646cff;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-text);
 }
 
 .filter-input::placeholder {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--color-text-muted);
 }
 
 .songs-results-count {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.9rem;
-  margin-bottom: 1rem;
+  text-align: right;
+  color: var(--color-text-muted);
+  font-weight: 600;
 }
 
-/* Songs Grid */
+.songs-results-count.surface-card {
+  text-align: right;
+}
+
 .songs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-3);
 }
 
 .song-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 1.5rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding: var(--space-4);
   text-decoration: none;
   color: inherit;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-2);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .song-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 6px 20px rgba(100, 108, 255, 0.4);
-  border-color: #646cff;
+  border-color: var(--color-border-strong);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-sm);
 }
 
 .song-card.mastered {
-  border-left: 4px solid #4caf50;
+  border-color: rgba(74, 222, 128, 0.45);
+  box-shadow: 0 10px 25px rgba(74, 222, 128, 0.2);
 }
 
 .song-card-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 0.5rem;
+  align-items: center;
 }
 
 .song-card-title {
-  font-size: 1.2rem;
-  font-weight: 600;
   margin: 0;
-  color: rgba(255, 255, 255, 0.9);
-  flex: 1;
+  font-size: 1.3rem;
 }
 
 .mastered-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #4caf50;
-  color: white;
-  font-size: 0.9rem;
-  font-weight: bold;
-  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  color: var(--color-success);
+  padding: 0.2rem 0.75rem;
+  font-size: 0.8rem;
 }
 
 .song-card-artist {
-  font-size: 1rem;
-  color: rgba(255, 255, 255, 0.8);
-  font-style: italic;
   margin: 0;
+  color: var(--color-text-muted);
 }
 
 .song-card-meta {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
 }
 
 .song-style {
-  background: rgba(255, 107, 107, 0.2);
-  color: #ff6b6b;
-  padding: 0.25rem 0.75rem;
-  border-radius: 12px;
+  border-radius: var(--radius-pill);
+  padding: 0.2rem 0.8rem;
+  background: rgba(255, 255, 255, 0.05);
   text-transform: capitalize;
-}
-
-.song-difficulty {
-  color: rgba(255, 255, 255, 0.6);
 }
 
 .song-card-chords {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  margin-top: 0.5rem;
 }
 
 .chords-label {
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.7);
   font-weight: 600;
+  color: var(--color-text);
 }
 
 .chords-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .chord-tag {
-  padding: 0.25rem 0.5rem;
-  background: rgba(100, 108, 255, 0.2);
-  color: #646cff;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  padding: 0.3rem 0.7rem;
+  font-size: 0.85rem;
+  color: var(--color-text);
 }
 
-.empty-state {
-  grid-column: 1 / -1;
-  color: rgba(255, 255, 255, 0.5);
-  font-style: italic;
-  text-align: center;
-  padding: 3rem;
-}
-
-/* Responsive Design */
 @media (max-width: 768px) {
-  .songs-library {
-    padding: 1rem;
-  }
-
-  .songs-header h1 {
-    font-size: 2rem;
-  }
-
   .songs-filters {
     grid-template-columns: 1fr;
-    padding: 1rem;
   }
 
-  .songs-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-color-scheme: light) {
-  .songs-subtitle {
-    color: rgba(0, 0, 0, 0.7);
-  }
-
-  .songs-filters {
-    background: rgba(0, 0, 0, 0.05);
-    border-color: rgba(0, 0, 0, 0.1);
-  }
-
-  .filter-label {
-    color: rgba(0, 0, 0, 0.8);
-  }
-
-  .difficulty-chip,
-  .style-chip {
-    background: rgba(0, 0, 0, 0.05);
-    border-color: rgba(0, 0, 0, 0.1);
-    color: rgba(0, 0, 0, 0.8);
-  }
-
-  .difficulty-chip:hover,
-  .style-chip:hover {
-    background: rgba(0, 0, 0, 0.1);
-    border-color: rgba(0, 0, 0, 0.2);
-  }
-
-  .difficulty-chip.active,
-  .style-chip.active {
-    background: #535bf2;
-    border-color: #535bf2;
-    color: white;
-  }
-
-  .filter-input,
-  .filter-select {
-    background: rgba(0, 0, 0, 0.05);
-    border-color: rgba(0, 0, 0, 0.1);
-    color: rgba(0, 0, 0, 0.9);
-  }
-
-  .filter-input::placeholder {
-    color: rgba(0, 0, 0, 0.5);
-  }
-
-  .songs-results-count {
-    color: rgba(0, 0, 0, 0.7);
-  }
-
-  .song-card {
-    background: rgba(0, 0, 0, 0.05);
-    border-color: rgba(0, 0, 0, 0.1);
-  }
-
-  .song-card:hover {
-    border-color: #535bf2;
-    box-shadow: 0 6px 20px rgba(83, 91, 242, 0.3);
-  }
-
-  .song-card-title {
-    color: rgba(0, 0, 0, 0.9);
-  }
-
-  .song-card-artist {
-    color: rgba(0, 0, 0, 0.8);
-  }
-
-  .song-difficulty {
-    color: rgba(0, 0, 0, 0.6);
-  }
-
-  .chords-label {
-    color: rgba(0, 0, 0, 0.7);
-  }
-
-  .empty-state {
-    color: rgba(0, 0, 0, 0.5);
+  .songs-results-count.surface-card {
+    text-align: left;
   }
 }
-

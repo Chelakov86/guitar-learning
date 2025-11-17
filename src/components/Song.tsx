@@ -268,7 +268,6 @@ export default function Song() {
   // Initialize and cleanup on mount/unmount
   useEffect(() => {
     isMountedRef.current = true;
-    currentPathRef.current = location.pathname;
     return () => {
       cleanupFeedbackMode();
     };
@@ -291,22 +290,22 @@ export default function Song() {
     };
   }, [location.pathname, cleanupFeedbackMode]);
 
-  if (!song) {
-    return (
-      <div className="song-page">
-        <div className="song-error">
-          <h2>Song not found</h2>
-          <button onClick={() => navigate('/songs')} className="back-button">
-            Back to Song Library
-          </button>
+    if (!song) {
+      return (
+        <div className="page-shell song-page">
+          <div className="song-error surface-card">
+            <h2>Song not found</h2>
+            <button onClick={() => navigate('/songs')} className="back-button">
+              Back to Song Library
+            </button>
+          </div>
         </div>
-      </div>
-    );
-  }
+      );
+    }
 
-  return (
-    <div className="song-page">
-      <header className="song-header">
+    return (
+      <div className="page-shell song-page">
+        <header className="page-header song-header">
         <button onClick={() => navigate('/songs')} className="back-button">
           ← Back to Library
         </button>
@@ -317,7 +316,7 @@ export default function Song() {
       </header>
 
       {/* Song Info */}
-      <section className="song-info">
+        <section className="song-info surface-card">
         <div className="info-grid">
           <div className="info-item">
             <span className="info-label">Style:</span>
@@ -352,7 +351,7 @@ export default function Song() {
       </section>
 
       {/* Audio Player */}
-      <section className="audio-player-section">
+        <section className="audio-player-section surface-card">
         <h2>Backing Track</h2>
 
         {/* Playback Controls */}
@@ -446,7 +445,7 @@ export default function Song() {
       </section>
 
       {/* Sections */}
-      <section className="sections-section">
+        <section className="sections-section surface-card">
         <h2>Song Sections</h2>
         <div className="sections-list">
           {song.sections.map((section) => {
@@ -491,7 +490,7 @@ export default function Song() {
       </section>
 
       {/* Get Feedback Mode */}
-      <section className="feedback-section">
+        <section className="feedback-section surface-card">
         <h2>Get Feedback Mode</h2>
         <p className="feedback-description">
           Practice with real-time feedback on your chord accuracy. Your microphone will analyze
@@ -545,7 +544,7 @@ export default function Song() {
       </section>
 
       {/* Mark as Mastered */}
-      <section className="mastery-section">
+        <section className="mastery-section surface-card">
         <button
           className={`mastery-button ${isMastered ? 'mastered' : ''}`}
           onClick={handleMarkMastered}
