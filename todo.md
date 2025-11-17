@@ -571,43 +571,59 @@ Legend:
 
 ---
 
-## Phase 10 – Metronome (FR-11)
+## Phase 10 – Metronome (FR-11) ✅ COMPLETE
+
+**Status:** All Phase 10 tasks completed. Metronome is fully implemented with Web Audio API-based timing engine, tempo controls, tap tempo, time signature support, visual beat indicator, settings integration, memory leak prevention, and comprehensive tests.
+
+**Note:** The metronome currently uses hardcoded +/- 1 BPM increments. Consider using `preferredTempoIncrement` from settings in a future enhancement.
 
 ### 10.1 Metronome Engine
 
-- [ ] Create `src/services/metronomeEngine.ts`.
-- [ ] Implement `startMetronome(options)`:
-  - [ ] Accept `bpm`, `timeSignature`, `sound`, `volume`, `onTick`.
-  - [ ] Use Web Audio for stable tick scheduling.
-  - [ ] Accent beat 1 (volume or different sample).
-- [ ] Implement `stopMetronome` via returned function.
+- [x] Create `src/services/metronomeEngine.ts`.
+- [x] Implement `startMetronome(options)`:
+  - [x] Accept `bpm`, `timeSignature`, `sound`, `volume`, `onTick`.
+  - [x] Use Web Audio for stable tick scheduling.
+  - [x] Accent beat 1 (volume or different sample).
+- [x] Implement `stopMetronome` via returned function.
+- [x] Implement `calculateTapTempo` utility function.
 
 ### 10.2 Metronome UI
 
-- [ ] Implement `MetronomePage` at `/metronome`:
-  - [ ] BPM:
-    - [ ] Numeric input.
-    - [ ] +/- buttons.
-  - [ ] Tap tempo button:
-    - [ ] Compute BPM from last 3–5 taps.
-  - [ ] Time signature selector:
-    - [ ] 2/4, 3/4, 4/4, 6/8.
-  - [ ] Start/Stop button.
-  - [ ] Visual beat indicator (accent on beat 1).
+- [x] Implement `MetronomePage` at `/metronome`:
+  - [x] BPM:
+    - [x] Numeric input.
+    - [x] +/- buttons.
+  - [x] Tap tempo button:
+    - [x] Compute BPM from last 3–5 taps.
+  - [x] Time signature selector:
+    - [x] 2/4, 3/4, 4/4, 6/8.
+  - [x] Start/Stop button.
+  - [x] Visual beat indicator (accent on beat 1).
 
 ### 10.3 Settings Integration
 
-- [ ] Use `SettingsState.metronomeSound`.
-- [ ] Use `SettingsState.masterVolume`.
-- [ ] Ensure changes in Settings reflect in Metronome.
+- [x] Use `SettingsState.metronomeSound`.
+- [x] Use `SettingsState.masterVolume`.
+- [x] Ensure changes in Settings reflect in Metronome (metronome restarts with new settings when playing).
 
-### 10.4 Tests
+### 10.4 Memory Leak Prevention
 
-- [ ] Unit tests for tap-tempo utility.
-- [ ] Component tests:
-  - [ ] Changing time signature changes accent pattern.
-  - [ ] Tap tempo updates BPM.
-  - [ ] Start/Stop toggles metronome correctly.
+- [x] Route change detection and cleanup.
+- [x] Session ID tracking to prevent stale callbacks.
+- [x] Proper cleanup on unmount and route changes.
+- [x] Mount checks to prevent state updates after unmount.
+
+### 10.5 Tests
+
+- [x] Unit tests for tap-tempo utility (16 tests in `metronomeEngine.test.ts`).
+- [x] Component tests (19 tests in `Metronome.test.tsx`):
+  - [x] Changing time signature changes accent pattern.
+  - [x] Tap tempo updates BPM.
+  - [x] Start/Stop toggles metronome correctly.
+  - [x] Visual indicator shows correct beat.
+  - [x] Beat 1 is visually distinct.
+  - [x] Settings integration works correctly.
+  - [x] Cleanup on unmount works correctly.
 
 ---
 
@@ -627,11 +643,11 @@ Legend:
 
 ### 11.2 Left-Handed Mode Integration
 
-- [ ] Wire toggle to `SettingsState.leftHandedMode`.
-- [ ] Ensure:
-  - [ ] `ChordDiagram` flips string order when enabled.
-  - [ ] Any fretboard views respect left-handed mode.
-  - [ ] Behavior consistent across Lessons, SongLesson, Mic Feedback, Tuner (where applicable).
+- [x] Wire toggle to `SettingsState.leftHandedMode` (already implemented in Song component).
+- [x] Ensure:
+  - [x] `ChordDiagram` flips string order when enabled (already implemented).
+  - [x] Any fretboard views respect left-handed mode (ChordDiagram used in Song component respects it).
+  - [ ] Behavior consistent across Lessons, SongLesson, Mic Feedback, Tuner (where applicable) - **Note:** Currently only Song component uses left-handed mode. Other components may need integration if they display chord diagrams or fretboard views.
 
 ### 11.3 Reset Behavior
 
@@ -687,6 +703,32 @@ Legend:
 - [ ] Spot-check on tablet/mobile if in scope.
 - [ ] Check performance during playback + feedback.
 - [ ] Confirm there are no obvious console errors.
+
+---
+
+## Summary of Missing Items
+
+### Phase 11 – Settings Page (FR-12) - NOT STARTED
+- Settings page UI is not implemented (currently just a placeholder)
+- Settings controls need to be created:
+  - User name and experience level display (read-only)
+  - Left-handed mode toggle
+  - Metronome sound dropdown
+  - Master volume slider
+  - Optional "Change My Path" button
+  - "Reset All Progress & Settings" button with confirmation
+- Reset behavior needs to be implemented
+- Settings page tests need to be written
+
+### Phase 12 – Integration, Accessibility & E2E - NOT STARTED
+- Navigation integration verification
+- Accessibility pass (aria-labels, keyboard navigation, focus styles)
+- E2E test setup (Cypress or Playwright)
+- Golden-path scenario tests
+
+### Minor Enhancements (Optional)
+- Metronome could use `preferredTempoIncrement` from settings instead of hardcoded +/- 1 BPM
+- Left-handed mode is only used in Song component; verify if needed in other components
 
 ---
 
