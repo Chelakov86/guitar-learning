@@ -18,9 +18,56 @@ const getBrowserStorage = (): Storage | null => {
   }
 };
 
+// Legacy SkillProgress format (for migration)
+interface LegacySkillProgress {
+  skillId: string;
+  status: string;
+  masteryScore: number;
+  lastUpdatedAt: string | null;
+}
+
 const normalizeAppState = (state: Partial<AppState>): AppState => {
   const defaults = createInitialAppState();
   const progress = state.progress ?? defaults.progress;
+
+  // Migrate old SkillProgress format (with masteryScore) to new format (with stars)
+  const migratedSkills: Record<string, typeof defaults.progress.skills[string]> = {};
+  if (progress?.skills) {
+    for (const [skillId, skillProgress] of Object.entries(progress.skills)) {
+      if (skillProgress && typeof skillProgress === 'object') {
+        // Check if it's the old format (has masteryScore) or new format (has stars)
+        const oldFormat = 'masteryScore' in skillProgress;
+        const newFormat = 'stars' in skillProgress;
+        
+        if (oldFormat && !newFormat) {
+          // Migrate from old format: convert masteryScore (0-100) to stars (0-3)
+          const oldProgress = skillProgress as unknown as LegacySkillProgress;
+          const masteryScore = typeof oldProgress.masteryScore === 'number' 
+            ? oldProgress.masteryScore 
+            : 0;
+          const stars = masteryScore >= 90 ? 3 : masteryScore >= 70 ? 2 : masteryScore >= 50 ? 1 : 0;
+          
+          migratedSkills[skillId] = {
+            skillId: oldProgress.skillId || skillId,
+            status: (oldProgress.status || 'locked') as typeof defaults.progress.skills[string]['status'],
+            stars: stars as 0 | 1 | 2 | 3,
+            lastUpdatedAt: oldProgress.lastUpdatedAt ?? null,
+          };
+        } else if (newFormat) {
+          // Already in new format, just ensure it's valid
+          const newProgress = skillProgress as typeof defaults.progress.skills[string];
+          migratedSkills[skillId] = {
+            skillId: newProgress.skillId || skillId,
+            status: newProgress.status || 'locked',
+            stars: typeof newProgress.stars === 'number' && newProgress.stars >= 0 && newProgress.stars <= 3
+              ? (newProgress.stars as 0 | 1 | 2 | 3)
+              : 0,
+            lastUpdatedAt: newProgress.lastUpdatedAt ?? null,
+          };
+        }
+      }
+    }
+  }
 
   return {
     version:
@@ -28,7 +75,7 @@ const normalizeAppState = (state: Partial<AppState>): AppState => {
     userProfile: state.userProfile ?? null,
     progress: {
       lessons: progress?.lessons ?? {},
-      skills: progress?.skills ?? {},
+      skills: migratedSkills,
       songs: progress?.songs ?? {},
       practiceTime: {
         totalMinutes:

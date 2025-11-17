@@ -20,12 +20,12 @@ export interface LessonProgress {
   lastPracticedAt: string | null;
 }
 
-export type SkillStatus = 'locked' | 'available' | 'mastered';
+export type SkillStatus = 'locked' | 'available' | 'in_progress' | 'mastered';
 
 export interface SkillProgress {
   skillId: string;
   status: SkillStatus;
-  masteryScore: number; // 0-100
+  stars: 0 | 1 | 2 | 3;
   lastUpdatedAt: string | null;
 }
 
@@ -34,6 +34,7 @@ export type SongProficiency = 'not_started' | 'learning' | 'performance_ready';
 export interface SongProgress {
   songId: string;
   proficiency: SongProficiency;
+  mastered: boolean;
   targetTempoBpm: number;
   currentTempoPercent: number; // e.g. 75 => practicing at 75% speed
   lastPracticedAt: string | null;

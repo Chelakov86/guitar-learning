@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   loadAppState,
   saveAppState,
@@ -8,13 +8,8 @@ import type { AppState } from '../types/appState';
 import { createInitialAppState } from '../types/appState';
 
 export default function StorageDemo() {
-  const [appState, setAppState] = useState<AppState>(loadAppState());
+  const [appState, setAppState] = useState<AppState>(() => loadAppState());
   const [message, setMessage] = useState<string>('');
-
-  useEffect(() => {
-    // Reload state from localStorage on mount
-    setAppState(loadAppState());
-  }, []);
 
   const handleSave = () => {
     saveAppState(appState);
