@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
-import type { AppState, ExperienceLevel } from '../types/appState';
+import type { AppState, ExperienceLevel, SkillStatus, SkillProgress, SongProficiency, ProgressState } from '../types/appState';
 import './ExploratoryTesting.css';
 
 export default function ExploratoryTesting() {
@@ -40,8 +40,8 @@ export default function ExploratoryTesting() {
     setAppState(scenario());
   }, [setAppState]);
 
-  const scenarios = {
-    newUser: () => ({
+  const scenarios: Record<string, () => AppState> = {
+    newUser: (): AppState => ({
       ...appState,
       userProfile: null,
       progress: {
@@ -51,7 +51,7 @@ export default function ExploratoryTesting() {
         practiceTime: { totalMinutes: 0, weekly: [] },
       },
     }),
-    beginnerWithProgress: () => ({
+    beginnerWithProgress: (): AppState => ({
       ...appState,
       userProfile: {
         id: 'test-1',
@@ -73,16 +73,16 @@ export default function ExploratoryTesting() {
         skills: {
           'basic_chords': {
             skillId: 'basic_chords',
-            status: 'mastered',
-            stars: 3,
+            status: 'mastered' as SkillStatus,
+            stars: 3 as const,
             lastUpdatedAt: new Date().toISOString(),
-          },
-        },
+          } as SkillProgress,
+        } as Record<string, SkillProgress>,
         songs: {},
         practiceTime: { totalMinutes: 30, weekly: [] },
-      },
+      } as ProgressState,
     }),
-    intermediateWithSongs: () => ({
+    intermediateWithSongs: (): AppState => ({
       ...appState,
       userProfile: {
         id: 'test-2',
@@ -104,15 +104,15 @@ export default function ExploratoryTesting() {
         skills: {
           'basic_chords': {
             skillId: 'basic_chords',
-            status: 'mastered',
-            stars: 3,
+            status: 'mastered' as SkillStatus,
+            stars: 3 as const,
             lastUpdatedAt: new Date().toISOString(),
-          },
-        },
+          } as SkillProgress,
+        } as Record<string, SkillProgress>,
         songs: {
           'wonderwall': {
             songId: 'wonderwall',
-            proficiency: 'learning',
+            proficiency: 'learning' as SongProficiency,
             mastered: false,
             targetTempoBpm: 87,
             currentTempoPercent: 75,
@@ -120,7 +120,7 @@ export default function ExploratoryTesting() {
           },
         },
         practiceTime: { totalMinutes: 120, weekly: [] },
-      },
+      } as ProgressState,
     }),
   };
 
