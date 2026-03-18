@@ -1,0 +1,576 @@
+.metronome-page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  color: var(--color-text);
+}
+
+.metronome-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0 0.25rem;
+}
+
+.metronome-header h1 {
+  font-size: clamp(2.5rem, 4vw, 3.25rem);
+  margin: 0.15rem 0 0.75rem;
+  letter-spacing: -0.02em;
+}
+
+.metronome-header .lede {
+  max-width: 560px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.meter-pill {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.65rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 160px;
+}
+
+.meter-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.meter-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.metronome-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  gap: 2rem;
+}
+
+.metronome-hero {
+  background: linear-gradient(
+    135deg,
+    rgba(123, 220, 255, 0.15),
+    rgba(70, 182, 255, 0.15)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.tempo-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tempo-readout-label {
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--color-text-muted);
+}
+
+.tempo-readout-value {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.tempo-number {
+  font-size: clamp(3.5rem, 8vw, 5rem);
+  line-height: 1;
+  font-weight: 700;
+}
+
+.tempo-unit {
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.tempo-readout-helper {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.pulse-visual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 360px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pulse-core {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(123, 220, 255, 0.25);
+  box-shadow: 0 0 40px rgba(123, 220, 255, 0.45);
+}
+
+.pulse-ring {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 2px solid rgba(123, 220, 255, 0.35);
+  opacity: 0;
+}
+
+.pulse-visual.is-playing .pulse-ring--one {
+  animation: pulseExpand 1.5s ease-out infinite;
+}
+
+.pulse-visual.is-playing .pulse-ring--two {
+  animation: pulseExpand 1.5s ease-out infinite;
+  animation-delay: 0.45s;
+}
+
+@keyframes pulseExpand {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.beat-track {
+  position: absolute;
+  bottom: -1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  background: rgba(15, 22, 37, 0.85);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+.beat-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  background: rgba(255, 255, 255, 0.05);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.beat-dot.accent {
+  border: 1px solid rgba(123, 220, 255, 0.4);
+}
+
+.beat-dot.active {
+  transform: translateY(-4px);
+  background: var(--color-accent);
+  color: #031220;
+  font-weight: 600;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.hero-toggle {
+  border: none;
+  border-radius: 999px;
+  padding: 0.9rem 2.75rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  color: #030915;
+}
+
+.hero-toggle.start {
+  background: linear-gradient(
+    120deg,
+    var(--color-accent),
+    var(--color-accent-strong)
+  );
+  box-shadow: 0 10px 20px rgba(70, 182, 255, 0.35);
+}
+
+.hero-toggle.stop {
+  background: linear-gradient(120deg, #ff7a7a, #ff4d4d);
+  box-shadow: 0 10px 20px rgba(255, 77, 77, 0.35);
+}
+
+.hero-toggle:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.hero-toggle:hover {
+  transform: translateY(-2px);
+}
+
+.hero-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.hero-meter-label {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.hero-meter-value {
+  font-size: 1rem;
+}
+
+.metronome-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.panel-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  box-shadow: 0 25px 30px rgba(3, 6, 14, 0.35);
+}
+
+.panel-card.compact {
+  padding: 1.75rem;
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.panel-eyebrow {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--color-text-muted);
+}
+
+.panel-heading h2 {
+  margin: 0.15rem 0 0;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+}
+
+.panel-range {
+  font-size: 0.9rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.control-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.tempo-slider {
+  width: 100%;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--color-accent),
+    rgba(255, 255, 255, 0.2)
+  );
+  margin-bottom: 1.5rem;
+}
+
+.tempo-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--color-accent-strong);
+  box-shadow: 0 8px 16px rgba(70, 182, 255, 0.45);
+  cursor: grab;
+}
+
+.tempo-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--color-accent-strong);
+  box-shadow: 0 8px 16px rgba(70, 182, 255, 0.45);
+  cursor: grab;
+}
+
+.tempo-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tempo-input-row button {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    border-color 0.2s ease;
+}
+
+.tempo-input-row button:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-accent);
+}
+
+.tempo-input-wrapper {
+  flex: 1;
+}
+
+.tempo-input-wrapper input {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  font-size: 1.35rem;
+  text-align: center;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.02);
+  color: inherit;
+}
+
+.tempo-input-wrapper input:focus {
+  outline: 2px solid var(--color-focus);
+  border-color: transparent;
+}
+
+.preset-grid {
+  margin-top: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.preset-chip {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  text-align: left;
+  background: var(--color-surface-muted);
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.preset-chip .preset-label {
+  font-weight: 600;
+}
+
+.preset-chip .preset-bpm {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+}
+
+.preset-chip .preset-description {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.preset-chip.active {
+  border-color: var(--color-accent);
+  background: rgba(123, 220, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+.panel-helper {
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+}
+
+.tap-tempo-button {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  padding: 0.85rem 1.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.tap-tempo-button:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+}
+
+.time-signature-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.time-signature-button {
+  flex: 1;
+  min-width: 120px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 0.85rem 1rem;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.time-signature-value {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.time-signature-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.time-signature-button.active {
+  border-color: var(--color-accent);
+  background: rgba(123, 220, 255, 0.08);
+  transform: translateY(-2px);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+@media (max-width: 900px) {
+  .metronome-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .metronome-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .metronome-hero {
+    padding: 2rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .metronome-page {
+    padding: 0;
+  }
+
+  .metronome-hero {
+    padding: 1.5rem;
+  }
+
+  .pulse-visual {
+    max-width: 280px;
+  }
+
+  .tempo-input-row {
+    flex-direction: column;
+  }
+
+  .tempo-input-row button {
+    width: 100%;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .meter-pill {
+    width: 100%;
+  }
+}

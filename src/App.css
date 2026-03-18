@@ -1,0 +1,30 @@
+.app-top-bar {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: clamp(var(--space-4), 3vw, var(--space-5));
+  padding-top: clamp(var(--space-5), 4vw, var(--space-6));
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-glass);
+  backdrop-filter: blur(20px);
+}
+
+.app-top-bar > * {
+  width: min(1200px, 100%);
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 clamp(var(--space-5), 4vw, var(--space-7));
+}
+
+.app-content {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: var(--space-8);
+}
+
+.app-content > * {
+  width: 100%;
+}

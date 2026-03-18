@@ -1,0 +1,122 @@
+import type { SkillNode } from '../types/content';
+
+export const skills: SkillNode[] = [
+  // Starting point - no prerequisites
+  {
+    id: 'basic_chords',
+    name: 'Basic Open Chords',
+    description: 'Learn the fundamental open chords: C, G, D, E, A, Am, Em. These are the building blocks of most songs.',
+    prerequisites: [],
+    contentType: 'lesson',
+    relatedLessonId: 'lesson_basic_chords',
+    difficulty: 1,
+    worldPosition: { x: 0, y: 0 },
+  },
+  
+  // First tier - requires basic_chords
+  {
+    id: 'strumming_patterns',
+    name: 'Basic Strumming Patterns',
+    description: 'Master common strumming patterns for rhythm guitar. Learn downstrokes, upstrokes, and basic rhythm patterns.',
+    prerequisites: ['basic_chords'],
+    contentType: 'lesson',
+    relatedLessonId: 'lesson_strumming',
+    difficulty: 2,
+    worldPosition: { x: 150, y: 0 },
+  },
+  {
+    id: 'fingerpicking',
+    name: 'Fingerpicking Basics',
+    description: 'Introduction to fingerpicking technique. Learn to pluck individual strings with your fingers.',
+    prerequisites: ['basic_chords'],
+    contentType: 'lesson',
+    relatedLessonId: 'lesson_fingerpicking',
+    difficulty: 2,
+    worldPosition: { x: 0, y: 150 },
+  },
+  {
+    id: 'power_chords',
+    name: 'Power Chords',
+    description: 'Learn power chords (5th chords) for rock and metal styles. Essential for playing rock rhythm guitar.',
+    prerequisites: ['basic_chords'],
+    contentType: 'lesson',
+    relatedLessonId: 'lesson_power_chords',
+    difficulty: 2,
+    worldPosition: { x: -150, y: 0 },
+  },
+  
+  // Second tier - requires first tier skills
+  {
+    id: 'barre_chords',
+    name: 'Barre Chords',
+    description: 'Learn to play barre chords using your index finger as a capo. Unlocks movable chord shapes across the neck.',
+    prerequisites: ['basic_chords', 'strumming_patterns'],
+    contentType: 'lesson',
+    relatedLessonId: 'lesson_barre_chords',
+    difficulty: 3,
+    worldPosition: { x: 300, y: 0 },
+  },
+  {
+    id: 'chord_progressions',
+    name: 'Common Chord Progressions',
+    description: 'Practice popular chord progressions used in countless songs. Apply your chord knowledge to real music.',
+    prerequisites: ['strumming_patterns'],
+    contentType: 'exercise',
+    relatedLessonId: 'lesson_chord_progressions',
+    difficulty: 2,
+    worldPosition: { x: 150, y: 150 },
+  },
+  {
+    id: 'scales_basics',
+    name: 'Basic Scales',
+    description: 'Learn the pentatonic and major scales. Foundation for soloing and understanding music theory.',
+    prerequisites: ['basic_chords'],
+    contentType: 'lesson',
+    relatedLessonId: 'lesson_scales',
+    difficulty: 3,
+    worldPosition: { x: 0, y: 300 },
+  },
+  {
+    id: 'first_song',
+    name: 'Your First Song',
+    description: 'Put it all together! Learn to play a complete song using basic chords and strumming.',
+    prerequisites: ['basic_chords', 'strumming_patterns'],
+    contentType: 'song',
+    relatedSongIds: ['song_wonderwall'],
+    difficulty: 2,
+    worldPosition: { x: 150, y: -150 },
+  },
+  
+  // Third tier - advanced skills
+  {
+    id: 'bending_vibrato',
+    name: 'Bending and Vibrato',
+    description: 'Master string bending and vibrato techniques. Essential expressive techniques for lead guitar.',
+    prerequisites: ['scales_basics'],
+    contentType: 'lesson',
+    relatedLessonId: 'lesson_bending',
+    difficulty: 4,
+    worldPosition: { x: 150, y: 300 },
+  },
+  {
+    id: 'advanced_barre',
+    name: 'Advanced Barre Chords',
+    description: 'Complex barre chord shapes and progressions. Master the full range of movable chord voicings.',
+    prerequisites: ['barre_chords', 'scales_basics'],
+    contentType: 'lesson',
+    relatedLessonId: 'lesson_advanced_barre',
+    difficulty: 4,
+    worldPosition: { x: 300, y: 150 },
+  },
+  {
+    id: 'fingerstyle_song',
+    name: 'Fingerstyle Song',
+    description: 'Learn a complete fingerstyle arrangement. Combine fingerpicking with chord knowledge.',
+    prerequisites: ['fingerpicking', 'chord_progressions'],
+    contentType: 'song',
+    relatedSongIds: ['song_blackbird'],
+    difficulty: 3,
+    worldPosition: { x: -150, y: 150 },
+  },
+];
+
