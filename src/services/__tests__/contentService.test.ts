@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { getLesson, getLessonsForSkill, getTheoryArticles, getTheoryArticle } from '../contentService';
+import { skills } from '../../data/skills';
+import { getLesson, getLessonsForSkill, getSong, getTheoryArticles, getTheoryArticle } from '../contentService';
 
 describe('contentService', () => {
+  it.each(skills)('resolves related content for $name', ({ relatedLessonId, relatedSongIds }) => {
+    if (relatedLessonId) {
+      expect(getLesson(relatedLessonId), relatedLessonId).toBeDefined();
+    }
+
+    for (const songId of relatedSongIds ?? []) {
+      expect(getSong(songId), songId).toBeDefined();
+    }
+  });
+
   describe('getLesson', () => {
     it('returns a lesson when it exists', () => {
       const lesson = getLesson('lesson_basic_chords');

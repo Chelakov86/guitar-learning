@@ -12,41 +12,41 @@ export type StringState = 'correct' | 'incorrect' | 'muted';
 // - "*" - string can play any note (open string or fretted)
 type ChordDefinition = Array<string | null>;
 
-// Common open chord shapes
 const CHORD_DEFINITIONS: Record<string, ChordDefinition> = {
   // Major chords
-  C: ['C3', 'E3', 'G3', 'C4', 'E4', null], // x32010
-  G: ['G2', 'B2', 'D3', 'G3', 'B3', 'E4'], // 320003
-  D: [null, 'A2', 'D3', 'F#3', 'A3', 'D4'], // xx0232
+  C: [null, 'C3', 'E3', 'G3', 'C4', 'E4'], // x32010
+  G: ['G2', 'B2', 'D3', 'G3', 'B3', 'G4'], // 320003
+  D: [null, null, 'D3', 'A3', 'D4', 'F#4'], // xx0232
   E: ['E2', 'B2', 'E3', 'G#3', 'B3', 'E4'], // 022100
   A: [null, 'A2', 'E3', 'A3', 'C#4', 'E4'], // x02220
-  F: ['F2', 'A2', 'C3', 'F3', 'A3', null], // 133211 (barre chord, simplified)
+  F: ['F2', 'C3', 'F3', 'A3', 'C4', 'F4'], // 133211
 
   // Minor chords
   Am: [null, 'A2', 'E3', 'A3', 'C4', 'E4'], // x02210
   Em: ['E2', 'B2', 'E3', 'G3', 'B3', 'E4'], // 022000
-  Dm: [null, 'A2', 'D3', 'F3', 'A3', 'D4'], // xx0231
+  Dm: [null, null, 'D3', 'A3', 'D4', 'F4'], // xx0231
 
   // Power chords
-  G5: ['G2', 'D3', 'G3', null, null, null], // 3xx000
-  C5: ['C3', 'G3', 'C4', null, null, null], // x3xx00
-  D5: [null, 'A2', 'D3', null, null, null], // xx023x
+  G5: ['G2', 'D3', 'G3', null, null, null], // 355xxx
+  C5: [null, 'C3', 'G3', 'C4', null, null], // x355xx
+  D5: [null, null, 'D3', 'A3', 'D4', null], // xx023x
   E5: ['E2', 'B2', 'E3', null, null, null], // 022xxx
-  A5: [null, 'A2', 'E3', null, null, null], // x022xx
+  A5: [null, 'A2', 'E3', null, null, null], // x02xxx
   F5: ['F2', 'C3', 'F3', null, null, null], // 133xxx
-
-  // Add more chords as needed
+  Bb5: [null, 'A#2', 'F3', 'A#3', null, null], // x133xx
+  Db5: [null, 'C#3', 'G#3', 'C#4', null, null], // x466xx
 };
 
-/**
- * Normalize note name for comparison (handles enharmonic equivalents)
- * @param note Note name (e.g., "C#3", "Db3")
- * @returns Normalized note name
- */
-function normalizeNote(note: string): string {
-  // For now, we'll use a simple approach
-  // In a more advanced implementation, we'd handle enharmonic equivalents
-  return note.replace(/[#b]/, '');
+const FLAT_TO_SHARP: Partial<Record<string, string>> = {
+  Db: 'C#',
+  Eb: 'D#',
+  Gb: 'F#',
+  Ab: 'G#',
+  Bb: 'A#',
+};
+
+function normalizePitchClass(pitchClass: string): string {
+  return FLAT_TO_SHARP[pitchClass] ?? pitchClass;
 }
 
 /**
@@ -57,23 +57,19 @@ function normalizeNote(note: string): string {
  */
 function notesMatch(detected: string, expected: string): boolean {
   // Extract note name and octave
-  const detectedMatch = detected.match(/^([A-G]#?b?)(\d+)$/);
-  const expectedMatch = expected.match(/^([A-G]#?b?)(\d+)$/);
+  const detectedMatch = detected.match(/^([A-G][#b]?)(\d+)$/);
+  const expectedMatch = expected.match(/^([A-G][#b]?)(\d+)$/);
 
   if (!detectedMatch || !expectedMatch) return false;
 
   const [, detectedNote, detectedOctave] = detectedMatch;
   const [, expectedNote, expectedOctave] = expectedMatch;
 
-  // Check if note names match (ignoring octave for now)
-  // In a more sophisticated implementation, we'd check if they're within an octave
-  const noteMatch = normalizeNote(detectedNote) === normalizeNote(expectedNote);
-  
-  // Allow octave differences of ±1
-  const octaveDiff = Math.abs(parseInt(detectedOctave) - parseInt(expectedOctave));
-  const octaveMatch = octaveDiff <= 1;
+  const pitchClassMatch = normalizePitchClass(detectedNote) === normalizePitchClass(expectedNote);
 
-  return noteMatch && octaveMatch;
+  // Allow octave differences of ±1
+  const octaveDiff = Math.abs(Number(detectedOctave) - Number(expectedOctave));
+  return pitchClassMatch && octaveDiff <= 1;
 }
 
 /**
@@ -86,7 +82,7 @@ export function analyzeChord(
   expectedChord: string,
   detectedNotes: string[]
 ): StringState[] {
-  const chordDef = CHORD_DEFINITIONS[expectedChord];
+  const chordDef = getChordDefinition(expectedChord);
   
   if (!chordDef) {
     // Unknown chord - return all muted
@@ -137,7 +133,7 @@ export function analyzeChord(
  * @returns Chord definition or null if not found
  */
 export function getChordDefinition(chordName: string): ChordDefinition | null {
-  return CHORD_DEFINITIONS[chordName] || null;
+  return Object.hasOwn(CHORD_DEFINITIONS, chordName) ? CHORD_DEFINITIONS[chordName] : null;
 }
 
 
