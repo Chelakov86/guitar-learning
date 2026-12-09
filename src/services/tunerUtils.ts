@@ -64,7 +64,7 @@ export function getNearestNote(frequency: number): {
   const midiNote = Math.round(12 * Math.log2(frequency / A4_FREQ) + A4_MIDI);
 
   // Convert MIDI to note name and octave
-  const noteIndex = midiNote % 12;
+  const noteIndex = ((midiNote % 12) + 12) % 12;
   const octave = Math.floor(midiNote / 12) - 1;
   const noteName = NOTE_NAMES[noteIndex];
 

@@ -94,6 +94,12 @@ describe('tunerUtils', () => {
       expect(result.frequency).toBeCloseTo(82.41, 1);
     });
 
+    it('wraps pitches below MIDI note zero to a valid note name', () => {
+      const result = getNearestNote(7.71692658);
+      expect(result.note).toBe('B-2');
+      expect(result.cents).toBeCloseTo(0, 1);
+    });
+
     it('calculates cents deviation correctly', () => {
       // Slightly sharp A4
       const sharpA4 = 440 * Math.pow(2, 10 / 1200); // 10 cents sharp
